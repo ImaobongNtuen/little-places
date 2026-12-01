@@ -6,8 +6,13 @@ import { monthGrid, outingStats, outingsHeadline, weekDays, wentOutOn } from './
 const today = new Date(2025, 4, 14, 12);
 
 describe('weekDays', () => {
-  it('returns the Sunday-to-Saturday week around today', () => {
-    expect(weekDays(today).map((d) => d.getDate())).toEqual([11, 12, 13, 14, 15, 16, 17]);
+  it('returns the Monday-to-Sunday week around today', () => {
+    expect(weekDays(today).map((d) => d.getDate())).toEqual([12, 13, 14, 15, 16, 17, 18]);
+  });
+
+  it('treats Sunday as the end of the week, not the start', () => {
+    const sunday = new Date(2025, 4, 18, 9);
+    expect(weekDays(sunday).map((d) => d.getDate())).toEqual([12, 13, 14, 15, 16, 17, 18]);
   });
 });
 

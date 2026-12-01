@@ -2,7 +2,7 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 
 import { TabBar } from '@/components/ui';
-import { Compass, House, Images, MapIcon, User, type LucideIcon } from '@/components/ui/icons';
+import { Compass, House, Images, MapIcon, type LucideIcon } from '@/components/ui/icons';
 import { usePrefs } from '@/features/onboarding/PrefsContext';
 import { colors } from '@/theme';
 
@@ -36,7 +36,6 @@ export default function TabsLayout() {
       <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: tabIcon(Compass) }} />
       <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: tabIcon(MapIcon) }} />
       <Tabs.Screen name="memories" options={{ title: 'Memories', tabBarIcon: tabIcon(Images) }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon(User) }} />
     </Tabs>
   );
 }

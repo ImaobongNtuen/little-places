@@ -6,10 +6,10 @@ export type Period = 'week' | 'month' | 'year';
 const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
 const dayKey = (d: Date) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
 
-/** Sunday-start week containing `today`, as 7 dates. */
+/** Monday-start week containing `today`, as 7 dates (Mon … Sun). */
 export function weekDays(today: Date): Date[] {
   const start = startOfDay(today);
-  start.setDate(start.getDate() - start.getDay());
+  start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
   return Array.from({ length: 7 }, (_, i) => {
     const d = new Date(start);
     d.setDate(start.getDate() + i);

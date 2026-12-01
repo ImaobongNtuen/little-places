@@ -1,40 +1,45 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
   BellButton,
+  IconButton,
   LogoMark,
   ProfileButton,
   SectionHeader,
   Tappable,
   useTabBarClearance,
 } from '@/components/ui';
-import { Layers, MapPin } from '@/components/ui/icons';
+import { Check, Layers, MapPin, Plus } from '@/components/ui/icons';
 import { activities } from '@/data/seed/activities';
 import { collections } from '@/data/seed/home';
-import { ActivityCard } from '@/features/activities/ActivityCard';
+import { ActivityRow } from '@/features/activities/ActivityRow';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { CollectionCard } from '@/features/home/PhotoTiles';
-import { UpNextCard } from '@/features/home/UpNextCard';
 import { AddToListSheet } from '@/features/lists/AddToListSheet';
+import { useLists } from '@/features/lists/ListsContext';
+import { useMyList } from '@/features/my-list/MyListContext';
 import { usePrefs } from '@/features/onboarding/PrefsContext';
 import { OutingsCalendar } from '@/features/outings/OutingsCalendar';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 
-const featured = activities.filter((a) => a.status === 'published').slice(0, 8);
+const thingsToDo = activities.filter((a) => a.status === 'published').slice(0, 6);
 
 export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const bottom = useTabBarClearance();
   const { width } = useWindowDimensions();
   const { prefs } = usePrefs();
+  const { isInList } = useMyList();
+  const { lists } = useLists();
   const gate = useSignUpGate();
   const [listFor, setListFor] = useState<string | null>(null);
-  const collectionWidth = (width - layout.screenPadding * 2 - spacing.sm) / 2;
+  const collectionWidth = Math.min(220, width * 0.56);
+  const listed = (id: string) => isInList(id) || lists.some((l) => l.activityIds.includes(id));
 
   return (
     <View style={styles.root}>
@@ -44,19 +49,14 @@ export default function HomeScreen() {
       >
         <LinearGradient
           colors={[colors.primarySoft, colors.bg]}
-          style={[styles.top, { paddingTop: insets.top + spacing.sm }]}
+          style={[styles.top, { paddingTop: insets.top + spacing.xs }]}
         >
           <View style={styles.header}>
-            <View style={styles.headerText}>
-              <AppText style={styles.hello} accessibilityRole="header">
-                {prefs.area ? `${prefs.area}? Say less.` : 'Lagos? Say less.'}
-              </AppText>
-              <AppText color="textSecondary">A little more life, outside the usual.</AppText>
-            </View>
-            <View style={styles.headerRight}>
-              <BellButton />
-              <ProfileButton />
-            </View>
+            <AppText style={styles.hello} accessibilityRole="header" numberOfLines={1}>
+              {prefs.area ? `${prefs.area}? Say less.` : 'Lagos? Say less.'}
+            </AppText>
+            <BellButton />
+            <ProfileButton />
           </View>
 
           <Tappable
@@ -65,7 +65,7 @@ export default function HomeScreen() {
             style={[styles.vibe, shadows.card]}
           >
             <View style={styles.vibeIcon}>
-              <LogoMark size={22} tone="light" simple />
+              <LogoMark size={20} tone="light" simple />
             </View>
             <AppText color="textSecondary" style={styles.flex}>
               Tell me the vibe, I’ll plan the outing
@@ -74,43 +74,49 @@ export default function HomeScreen() {
         </LinearGradient>
 
         <View style={styles.padded}>
-          <UpNextCard />
-        </View>
-
-        <View style={[styles.padded, styles.section]}>
           <OutingsCalendar />
         </View>
 
         <View style={styles.section}>
           <SectionHeader
-            title="Things to do near you"
+            title="Things to do"
             icon={MapPin}
             onSeeAll={() => router.push('/activities')}
           />
-          <FlatList
-            data={featured}
-            keyExtractor={(a) => a.id}
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            contentContainerStyle={styles.carousel}
-            renderItem={({ item }) => (
-              <ActivityCard
-                activity={item}
-                onPress={() => router.push(`/activity/${item.id}`)}
-                onAddToList={() => gate(() => setListFor(item.id))}
+          <View style={styles.padded}>
+            {thingsToDo.map((a) => (
+              <ActivityRow
+                key={a.id}
+                activity={a}
+                onPress={() => router.push(`/activity/${a.id}`)}
+                trailing={
+                  <IconButton
+                    icon={listed(a.id) ? Check : Plus}
+                    size={36}
+                    active={listed(a.id)}
+                    accessibilityLabel={
+                      listed(a.id) ? 'In your lists. Change lists' : 'Add to a list'
+                    }
+                    onPress={() => gate(() => setListFor(a.id))}
+                  />
+                }
               />
-            )}
-          />
+            ))}
+          </View>
         </View>
 
         <View style={styles.section}>
           <SectionHeader
-            title="Curated lists"
+            title="Curated for you"
             icon={Layers}
             onSeeAll={() => router.push('/collections')}
           />
-          <View style={[styles.padded, styles.grid]}>
-            {collections.slice(0, 6).map((c) => (
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.carousel}
+          >
+            {collections.map((c) => (
               <CollectionCard
                 key={c.id}
                 collection={c}
@@ -118,7 +124,7 @@ export default function HomeScreen() {
                 onPress={() => router.push(`/collections/${c.id}`)}
               />
             ))}
-          </View>
+          </ScrollView>
         </View>
       </ScrollView>
 
@@ -129,30 +135,29 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  top: { paddingHorizontal: layout.screenPadding, paddingBottom: spacing.lg, gap: spacing.lg },
-  header: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
-  headerText: { flex: 1, gap: 4 },
+  top: { paddingHorizontal: layout.screenPadding, paddingBottom: spacing.md, gap: spacing.md },
+  header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   hello: {
+    flex: 1,
     fontFamily: fonts.display.bold,
-    fontSize: 30,
-    lineHeight: 35,
+    fontSize: 24,
+    lineHeight: 30,
     color: colors.text,
-    letterSpacing: -0.5,
+    letterSpacing: -0.4,
   },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   vibe: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    height: 56,
-    paddingLeft: 8,
+    height: 50,
+    paddingLeft: 6,
     paddingRight: spacing.md,
     borderRadius: radii.pill,
     backgroundColor: colors.white,
   },
   vibeIcon: {
-    width: 40,
-    height: 40,
+    width: 38,
+    height: 38,
     borderRadius: radii.pill,
     backgroundColor: colors.primary,
     alignItems: 'center',
@@ -160,7 +165,6 @@ const styles = StyleSheet.create({
   },
   flex: { flex: 1 },
   padded: { paddingHorizontal: layout.screenPadding },
-  section: { paddingTop: spacing.xl, gap: spacing.sm },
-  carousel: { paddingHorizontal: layout.screenPadding, gap: spacing.sm },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  section: { paddingTop: spacing.xl, gap: spacing.xs },
+  carousel: { paddingHorizontal: layout.screenPadding, gap: spacing.sm, paddingBottom: 4 },
 });

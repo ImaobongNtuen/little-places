@@ -66,7 +66,13 @@ export default function FinishPlanScreen() {
         ? 'Look at you go! Saved as a memory'
         : 'Look at you go! Added to Things done',
     );
-    router.dismissTo(result === 'memory' ? '/memories' : '/profile');
+    if (result === 'memory') {
+      router.dismissTo('/memories');
+    } else {
+      // Profile is a pushed screen (not a tab): go back to the tabs, then open it.
+      router.dismissTo('/');
+      router.push('/profile');
+    }
   };
 
   return (

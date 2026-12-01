@@ -14,7 +14,8 @@ closely, and give every other screen the same visual language. **Where the bluep
 Little Places is a **bucket-list app**: find things, put them on lists, make plans with people, finish
 them (with photos → a memory; without → "Things done" on the profile), and see how often you get out.
 
-Docked bottom navigation (5, standard — **not floating**): **Home · Explore · Plan · Memories · Profile**.
+Docked bottom navigation (4, standard — **not floating**): **Home · Explore · Plan · Memories**. Profile is a
+pushed screen, opened from the avatar (top right).
 Active tab: navy icon (soft fill) + bold navy label. Inactive: grey outline icon + label.
 
 | Screen   | Top                                                                                      |
@@ -23,10 +24,9 @@ Active tab: navy icon (soft fill) + bold navy label. Inactive: grey outline icon
 | Explore  | title + avatar, search, Instagram-style grid (tiles show **only the @handle**)           |
 | Plan     | full-screen map (see below)                                                              |
 | Memories | title + **notes** (Journal) and **search** icons                                         |
-| Profile  | title + settings; lists, Things done, shared posts, Journal                              |
 
-Home order: header → vibe pill → **Up next** plan card (mini map) → **Your outings** calendar
-(week / month / year) → Things to do near you (big photo cards) → **Curated lists**.
+Home order: short header (title, bell, avatar) → vibe pill → **this week** (Mon–Sun round dates, today navy,
+gold tick on days you went out) → **Things to do** (a list) → **Curated for you** (a carousel).
 
 **Plan tab = map** (Apple/Google POIs filtered to fun categories — the provider's labels, not our listings), search + one-time locate button, bottom sheet (no chips): idea photos, "Surprise me" → On a Whim, Make a plan, Your plans (`/plans`).
 
@@ -102,8 +102,7 @@ Components (`src/components/ui/`, import from `@/components/ui`): `AppText`, `Ta
 
 ## Product rules for screens
 
-- **Outings calendar** (user decision, Dec 2026 — replaces the old "no counters" rule): Home shows how often you
-  went out this week / month / year, counting memories + things done. Copy stays encouraging, never guilt-trippy
+- **Outings calendar** (user decision, Dec 2026 — replaces the old "no counters" rule): Home shows this week with a tick on each day you went out, counting memories + things done. Copy stays encouraging, never guilt-trippy
   ("A fresh week. Where to first?"). No badges, scores or broken-streak messages.
 - **Finishing a plan:** with ≥1 photo it becomes a **memory** (with its people); with no photos it becomes a
   **thing done** on the profile. Logging by hand follows the same rule. A memory always has a photo.

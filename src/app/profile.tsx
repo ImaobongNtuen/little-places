@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import {
   AppText,
   Avatar,
+  BackButton,
   Button,
   Card,
   EmptyState,
@@ -64,8 +65,10 @@ export default function ProfileScreen() {
 
   return (
     <Screen
+      withTabBar={false}
       header={
         <ScreenHeader
+          left={<BackButton />}
           title="Profile"
           right={
             <IconButton
