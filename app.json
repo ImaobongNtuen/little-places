@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Little Places",
+    "slug": "little-places",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "co.littleplaces.app"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#BDE0FF",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "co.littleplaces.app"
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "resizeMode": "contain",
+          "backgroundColor": "#F1F8FF"
+        }
+      ]
+    ],
+    "scheme": "littleplaces",
+    "backgroundColor": "#F1F8FF"
+  }
+}
