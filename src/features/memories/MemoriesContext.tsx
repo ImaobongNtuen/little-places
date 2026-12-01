@@ -14,6 +14,8 @@ export type Memory = {
   visibility: Visibility;
   photoUri: string | null;
   activityId: string | null;
+  /** Album this memory belongs to (e.g. the plan it came from). Null = grouped by month. */
+  album?: string | null;
   completedAt: string; // ISO
 };
 

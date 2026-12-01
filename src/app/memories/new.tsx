@@ -7,7 +7,7 @@ import { useMemories } from '@/features/memories/MemoriesContext';
 import { MemoryForm, type MemoryDraft } from '@/features/memories/MemoryForm';
 
 export default function NewMemoryScreen() {
-  const { activityId } = useLocalSearchParams<{ activityId?: string }>();
+  const { activityId, album } = useLocalSearchParams<{ activityId?: string; album?: string }>();
   const activity = activityId ? getActivity(activityId) : undefined;
   const { addMemory } = useMemories();
   const toast = useToast();
@@ -36,6 +36,7 @@ export default function NewMemoryScreen() {
             felt: draft.felt,
             photoUri: draft.photoUri,
             activityId: activity?.id ?? null,
+            album: album ?? null,
             isFavourite: draft.isFavourite,
             visibility: draft.shared ? 'public' : 'private',
           });

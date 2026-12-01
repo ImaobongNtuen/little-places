@@ -60,6 +60,7 @@ export function PlansProvider({ children }: { children: ReactNode }) {
           felt: null,
           photoUri: null,
           activityId,
+          album: plan.title,
         });
       });
       setPlans((all) => all.map((p) => (p.id === id ? { ...p, status: 'done' } : p)));

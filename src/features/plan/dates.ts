@@ -35,3 +35,35 @@ export function friendlyDate(iso: string) {
 export function friendlyDateTime(isoDateTime: string) {
   return friendlyDate(toISODate(new Date(isoDateTime)));
 }
+
+const MONTHS_LONG = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/** "December 2026" */
+export function monthLabel(isoDateTime: string) {
+  const d = new Date(isoDateTime);
+  return `${MONTHS_LONG[d.getMonth()]} ${d.getFullYear()}`;
+}
+
+/** "Dec 20" or "Dec 20 – 24" or "Nov 30 – Dec 2" for a span of ISO timestamps. */
+export function dateRange(startIso: string, endIso: string) {
+  const a = new Date(startIso);
+  const b = new Date(endIso);
+  const left = `${MONTHS[a.getMonth()]} ${a.getDate()}`;
+  if (toISODate(a) === toISODate(b)) return left;
+  const right =
+    a.getMonth() === b.getMonth() ? `${b.getDate()}` : `${MONTHS[b.getMonth()]} ${b.getDate()}`;
+  return `${left} – ${right}`;
+}
