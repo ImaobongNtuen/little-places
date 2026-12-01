@@ -21,7 +21,7 @@ export function Tile({ label, icon: Icon, onPress }: Props) {
       accessibilityLabel={label}
       style={[styles.tile, shadows.tile]}
     >
-      <Icon size={26} color={colors.garnet} strokeWidth={layout.iconStroke} />
+      <Icon size={26} color={colors.primaryInk} strokeWidth={layout.iconStroke} />
       <AppText variant="label" numberOfLines={1}>
         {label}
       </AppText>

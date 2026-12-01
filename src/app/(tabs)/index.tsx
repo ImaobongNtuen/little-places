@@ -57,10 +57,10 @@ export default function HomeScreen() {
       </View>
 
       <View style={[styles.padded, styles.tiles]}>
-        <Tile label="Nearby" icon={MapPin} onPress={() => router.navigate('/explore')} />
+        <Tile label="Nearby" icon={MapPin} onPress={() => router.navigate('/plan')} />
         <Tile label="On a Whim" icon={Dice5} onPress={() => router.push('/whim')} />
         <Tile label="Collections" icon={Layers} onPress={() => router.push('/collections')} />
-        <Tile label="Plan" icon={Calendar} onPress={() => router.navigate('/plan')} />
+        <Tile label="Plan" icon={Calendar} onPress={() => router.push('/plans')} />
       </View>
 
       <View style={styles.section}>

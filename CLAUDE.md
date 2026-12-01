@@ -12,13 +12,15 @@ closely, and give every other screen the same visual language. **Where the bluep
 ## Navigation
 
 Floating bottom tabs (4): **Home · Explore · Plan · Memories**. **My List lives inside Profile** (not a tab).
-Active tab: tinted garnet icon, bold garnet label, short garnet underline. Inactive: outline icon, dark label.
+Active tab: tinted blue icon, bold `primaryInk` label, short blue underline. Inactive: outline icon, dark label.
 
 | Screen        | Header left                          | Header right                               |
 | ------------- | ------------------------------------ | ------------------------------------------ |
 | Home          | logo (pin + globe) + "Little Places" | bell (red dot when unread) + profile photo |
 | Explore, Plan | Fraunces page title                  | profile photo                              |
 | Memories      | Fraunces page title                  | **Journal** button                         |
+
+**Plan tab = map** (Apple/Google POIs filtered to fun categories — the provider's labels, not our listings), search + one-time locate button, bottom sheet (no chips): idea photos, "Surprise me" → On a Whim, Make a plan, Your plans (`/plans`).
 
 Pushed screens: Profile (→ My List, settings), Activity detail, On a Whim, Post detail, Journal,
 Onboarding, "See all" lists. `/soon` is a temporary stand-in for screens not built yet.
@@ -51,12 +53,15 @@ Tokens live in `src/theme/`. **Never hard-code colours, sizes or font names. Nev
 
 ```ts
 bg: '#FFFFFF'          // every screen
-garnet: '#852842'      // primary buttons, active tab, links ("See all →"), tile icons, selected chips
+primary: '#A9D4F7'     // LIGHT BLUE primary fill: buttons, selected chips, FAB, active day — always DARK text on it
+primaryInk: '#1D5E96'  // deeper blue for links ("See all →"), icons, active tab, outline buttons on white
+primarySoft: '#E6F2FC' // pale blue surfaces
+garnet: '#852842'      // brand only (logo details) — not for UI
 garnetDeep: '#5D0C20'  // logo pin + wordmark, headings on tinted cards
 peach: '#F9E9E0'       // quick-action tiles
 lilac: '#ECE1E8'       // challenge / highlight cards (border lilacBorder '#E2D2DC')
 blush: '#EBCEC2'       // secondary collection cards, soft fills
-garnetCard: '#8E3A44'  // primary collection cards (white serif text)
+garnetCard: '#8E3A44'  // legacy; collection cards now use primaryInk (white serif text)
 text: '#1E0A0E'        // primary text
 textSecondary: '#543F43'
 border: '#F2E8E4'      // card borders;  borderInput: '#E6D8D2'
@@ -65,7 +70,7 @@ notify: '#C50004'      // notification dot
 dotInactive: '#E9C9C4' // carousel dots
 ```
 
-**One garnet primary action per card/area.**
+**One light-blue primary action per card/area.** Never put light-blue text on white (fails contrast) — use `primaryInk`.
 
 Type. **Fraunces 700:** page titles, section headings, the wordmark, collection names. **Nunito:** everything else
 (card titles 800, tags 600, buttons 800). Sizes: page title 28, section heading 20, card title 15, body 14,
@@ -75,10 +80,10 @@ Shape and depth:
 
 - **Card:** white, 1px `border`, radius 14, shadow `0 2px 8px rgba(93,12,32,0.08)`. Photos have rounded top corners, cover fit.
 - **Tile:** radius 14, peach fill, soft shadow.
-- **Buttons and search:** full pills. Primary = garnet + white text. Secondary = white (e.g. round icon buttons).
+- **Buttons and search:** full pills. Primary = light blue + dark text. Secondary = white (e.g. round icon buttons).
 - **Touch targets ≥ 44pt**, even when the visual is smaller (use `hitSlop`).
 - **Signature details:** small red + gold 4-point sparkles by the page title. Section header = `[icon] Fraunces heading … See all →`
-  (garnet). Bookmark = white circle on the top-right of photo cards. Carousel dots: active = garnet pill,
+  (`primaryInk`). Bookmark = white circle on the top-right of photo cards. Carousel dots: active = blue pill,
   inactive = `dotInactive`. Floating tab bar: white, radius 22, 1px border, soft shadow, inset 14px.
 
 Components (`src/components/ui/`, import from `@/components/ui`): `AppText`, `Tappable`, `Button`, `IconButton`, `Chip`, `Card`, `Logo`/`LogoMark`,

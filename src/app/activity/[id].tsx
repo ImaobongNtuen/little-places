@@ -111,7 +111,7 @@ export default function ActivityDetailScreen() {
             {activity.description}
           </AppText>
           {doneThisWeek > 0 && (
-            <AppText variant="label" color="garnet">
+            <AppText variant="label" color="primaryInk">
               {doneThisWeek} {doneThisWeek === 1 ? 'person' : 'people'} did this this week
             </AppText>
           )}
@@ -119,7 +119,7 @@ export default function ActivityDetailScreen() {
           <View style={styles.info}>
             {info.map(({ icon: Icon, label }) => (
               <View key={label} style={styles.infoTile}>
-                <Icon size={20} color={colors.garnet} strokeWidth={layout.iconStroke} />
+                <Icon size={20} color={colors.primaryInk} strokeWidth={layout.iconStroke} />
                 <AppText variant="meta" align="center">
                   {label}
                 </AppText>
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
     width: 26,
     height: 26,
     borderRadius: radii.pill,
-    backgroundColor: colors.garnet,
+    backgroundColor: colors.primaryInk,
     alignItems: 'center',
     justifyContent: 'center',
   },

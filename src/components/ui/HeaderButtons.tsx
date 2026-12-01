@@ -44,8 +44,8 @@ export function JournalButton() {
       visualSize={40}
       style={styles.journal}
     >
-      <NotebookPen size={17} color={colors.garnet} strokeWidth={layout.iconStroke + 0.1} />
-      <AppText variant="link" color="garnet">
+      <NotebookPen size={17} color={colors.primaryInk} strokeWidth={layout.iconStroke + 0.1} />
+      <AppText variant="link" color="primaryInk">
         Journal
       </AppText>
     </Tappable>
@@ -78,6 +78,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md - 2,
     borderRadius: radii.pill,
     borderWidth: 1.5,
-    borderColor: colors.garnet,
+    borderColor: colors.primaryInk,
   },
 });

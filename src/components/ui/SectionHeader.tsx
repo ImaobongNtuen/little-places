@@ -20,9 +20,9 @@ export function SectionHeader({ title, icon: Icon, onSeeAll }: Props) {
     <View style={styles.row}>
       <View style={styles.left}>
         {Icon ? (
-          <Icon size={18} color={colors.garnet} strokeWidth={layout.iconStroke + 0.1} />
+          <Icon size={18} color={colors.primaryInk} strokeWidth={layout.iconStroke + 0.1} />
         ) : (
-          <Sparkle size={18} color="garnet" />
+          <Sparkle size={18} color="primaryInk" />
         )}
         <AppText variant="section" accessibilityRole="header">
           {title}
@@ -35,7 +35,7 @@ export function SectionHeader({ title, icon: Icon, onSeeAll }: Props) {
           accessibilityLabel={`See all ${title}`}
           hitSlop={12}
         >
-          <AppText variant="link" color="garnet">
+          <AppText variant="link" color="primaryInk">
             See all →
           </AppText>
         </Tappable>

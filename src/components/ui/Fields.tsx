@@ -44,7 +44,7 @@ export function SwitchRow({ label, description, value, onValueChange }: SwitchRo
       <Switch
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ true: colors.garnet, false: colors.borderInput }}
+        trackColor={{ true: colors.primaryInk, false: colors.borderInput }}
         thumbColor={colors.white}
         ios_backgroundColor={colors.borderInput}
         accessibilityLabel={label}
@@ -74,7 +74,7 @@ export function Segmented<T extends string>({ options, value, onChange }: Segmen
             accessibilityLabel={o}
             style={[styles.segment, active && styles.segmentActive]}
           >
-            <AppText variant={active ? 'label' : 'meta'} color={active ? 'white' : 'text'}>
+            <AppText variant={active ? 'label' : 'meta'} color="text">
               {o}
             </AppText>
           </Tappable>
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 4,
     borderRadius: radii.pill,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.primarySoft,
   },
   segment: {
     flex: 1,
@@ -120,5 +120,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentActive: { backgroundColor: colors.garnet },
+  segmentActive: { backgroundColor: colors.primary },
 });

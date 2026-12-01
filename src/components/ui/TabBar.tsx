@@ -61,12 +61,12 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           >
             {options.tabBarIcon?.({
               focused,
-              color: focused ? colors.garnet : colors.text,
+              color: focused ? colors.primaryInk : colors.text,
               size: 24,
             })}
             <AppText
               variant={focused ? 'label' : 'meta'}
-              color={focused ? 'garnet' : 'text'}
+              color={focused ? 'primaryInk' : 'text'}
               numberOfLines={1}
             >
               {label}
@@ -102,5 +102,5 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
   underline: { width: 16, height: 3, borderRadius: radii.pill },
-  underlineActive: { backgroundColor: colors.garnet },
+  underlineActive: { backgroundColor: colors.primaryInk },
 });

@@ -30,7 +30,7 @@ export default function AreaScreen() {
             accessibilityLabel="Skip and browse as a guest"
             hitSlop={10}
           >
-            <AppText variant="link" color="garnet">
+            <AppText variant="link" color="primaryInk">
               Skip, I’ll browse as a guest
             </AppText>
           </Tappable>
@@ -81,5 +81,5 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: colors.borderInput,
   },
-  radioOn: { borderWidth: 7, borderColor: colors.garnet },
+  radioOn: { borderWidth: 7, borderColor: colors.primaryInk },
 });

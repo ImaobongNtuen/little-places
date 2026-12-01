@@ -34,7 +34,13 @@
           "backgroundColor": "#FFFFFF"
         }
       ],
-      "expo-image"
+      "expo-image",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Little Places uses your location only when you tap the locate button, to centre the map. It is never tracked."
+        }
+      ]
     ],
     "scheme": "littleplaces",
     "backgroundColor": "#FFFFFF"

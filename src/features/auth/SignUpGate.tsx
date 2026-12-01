@@ -57,7 +57,7 @@ export function SignUpGateProvider({ children }: { children: ReactNode }) {
         <Button label="Continue with email" icon={Mail} fullWidth onPress={signUp} />
         <Button label="Continue with Google" variant="secondary" fullWidth onPress={signUp} />
         <Tappable onPress={later} accessibilityLabel="Maybe later" style={styles.later}>
-          <AppText variant="link" color="garnet">
+          <AppText variant="link" color="primaryInk">
             Maybe later, keep it on this phone
           </AppText>
         </Tappable>

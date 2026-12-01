@@ -39,7 +39,7 @@ export default function WelcomeScreen() {
           accessibilityLabel="I already have an account"
           hitSlop={10}
         >
-          <AppText variant="link" color="garnet">
+          <AppText variant="link" color="primaryInk">
             I already have an account
           </AppText>
         </Tappable>

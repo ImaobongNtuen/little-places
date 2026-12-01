@@ -3,7 +3,10 @@
 
 export const colors = {
   bg: '#FFFFFF', // every screen
-  garnet: '#852842', // primary buttons, active tab, links, tile icons, selected chips
+  primary: '#A9D4F7', // light blue: primary fills (buttons, selected chips, active states, FAB) with dark text
+  primaryInk: '#1D5E96', // deeper blue: links, icons and text on white (4.5:1+)
+  primarySoft: '#E6F2FC', // pale blue surfaces
+  garnet: '#852842', // brand only (logo details); UI uses primary/primaryInk
   garnetDeep: '#5D0C20', // logo + wordmark, headings on tinted cards
   garnetCard: '#8E3A44', // primary collection cards
   peach: '#F9E9E0', // quick-action tiles

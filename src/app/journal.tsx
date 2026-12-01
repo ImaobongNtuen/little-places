@@ -38,7 +38,7 @@ export default function JournalScreen() {
       </View>
 
       <Card tone="lilac" style={styles.prompt}>
-        <AppText variant="label" color="garnet">
+        <AppText variant="label" color="primaryInk">
           Today’s prompt
         </AppText>
         <AppText variant="section" color="garnetDeep">
@@ -96,7 +96,7 @@ export default function JournalScreen() {
                 {e.memoryId && getMemory(e.memoryId) ? ` · ${getMemory(e.memoryId)!.title}` : ''}
               </AppText>
               {e.prompt && (
-                <AppText variant="small" color="garnet">
+                <AppText variant="small" color="primaryInk">
                   {e.prompt}
                 </AppText>
               )}

@@ -21,5 +21,5 @@ export function CarouselDots({ count, index }: { count: number; index: number })
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 6, height: 6, borderRadius: radii.pill, backgroundColor: colors.dotInactive },
-  active: { width: 18, backgroundColor: colors.garnet },
+  active: { width: 18, backgroundColor: colors.primaryInk },
 });

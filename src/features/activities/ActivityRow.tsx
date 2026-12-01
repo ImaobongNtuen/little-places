@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tickOn: { backgroundColor: colors.garnet, borderColor: colors.garnet },
+  tickOn: { backgroundColor: colors.primaryInk, borderColor: colors.primaryInk },
   tickDot: { width: 10, height: 10, borderRadius: radii.pill, backgroundColor: colors.white },
 });

@@ -33,8 +33,8 @@ export function CollectionCard({
   width: number;
   onPress?: () => void;
 }) {
-  const solid = collection.tone === 'garnet' ? colors.garnetCard : colors.blush;
-  const fadeFrom = collection.tone === 'garnet' ? 'rgba(142,58,68,' : 'rgba(235,206,194,';
+  const solid = collection.tone === 'garnet' ? colors.primaryInk : colors.blush;
+  const fadeFrom = collection.tone === 'garnet' ? 'rgba(29,94,150,' : 'rgba(235,206,194,';
   return (
     <Tappable
       onPress={onPress}

@@ -41,7 +41,7 @@ export function Fab({
           accessibilityHint={accessibilityHint}
           style={[styles.round, shadows.float]}
         >
-          <Icon size={26} color={colors.white} strokeWidth={2.2} />
+          <Icon size={26} color={colors.text} strokeWidth={2.2} />
         </Tappable>
       ) : (
         <Button
@@ -62,7 +62,7 @@ const styles = StyleSheet.create({
     width: 58,
     height: 58,
     borderRadius: radii.pill,
-    backgroundColor: colors.garnet,
+    backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -34,16 +34,18 @@ export function WeekStrip({ selected, onSelect, marked = [], days = 14 }: Props)
             accessibilityLabel={`${weekdayShort(d)} ${d.getDate()}`}
             style={[styles.day, active && styles.dayActive]}
           >
-            <AppText variant="meta" color={active ? 'white' : 'textSecondary'}>
+            <AppText variant="meta" color={active ? 'text' : 'textSecondary'}>
               {weekdayShort(d)}
             </AppText>
-            <AppText variant="cardTitle" color={active ? 'white' : 'text'}>
+            <AppText variant="cardTitle" color="text">
               {d.getDate()}
             </AppText>
             <View
               style={[
                 styles.dot,
-                marked.includes(iso) && { backgroundColor: active ? colors.white : colors.garnet },
+                marked.includes(iso) && {
+                  backgroundColor: active ? colors.text : colors.primaryInk,
+                },
               ]}
             />
           </Tappable>
@@ -66,6 +68,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 2,
   },
-  dayActive: { backgroundColor: colors.garnet, borderColor: colors.garnet },
+  dayActive: { backgroundColor: colors.primary, borderColor: colors.primary },
   dot: { width: 5, height: 5, borderRadius: radii.pill },
 });

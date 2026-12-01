@@ -159,7 +159,7 @@ export default function PostScreen() {
             accessibilityRole="link"
             accessibilityLabel="See how"
           >
-            <AppText variant="link" color="garnet">
+            <AppText variant="link" color="primaryInk">
               See how it works →
             </AppText>
           </Tappable>

@@ -46,8 +46,8 @@ export function IconButton({
     >
       <Icon
         size={Math.round(size * 0.46)}
-        color={active ? colors.garnet : colors.text}
-        fill={active ? colors.garnet : 'none'}
+        color={active ? colors.primaryInk : colors.text}
+        fill={active ? colors.primaryInk : 'none'}
         strokeWidth={layout.iconStroke}
       />
       {children}

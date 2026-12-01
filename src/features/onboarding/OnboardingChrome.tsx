@@ -35,7 +35,7 @@ export function OnboardingChrome({ step, title, body, children, footer }: Props)
           hitSlop={12}
           style={styles.skip}
         >
-          <AppText variant="link" color="garnet">
+          <AppText variant="link" color="primaryInk">
             Skip
           </AppText>
         </Tappable>

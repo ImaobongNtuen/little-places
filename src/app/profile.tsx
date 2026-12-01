@@ -111,7 +111,7 @@ function Row({
 }) {
   return (
     <Tappable onPress={onPress} accessibilityLabel={label} style={styles.row}>
-      <Icon size={20} color={colors.garnet} strokeWidth={layout.iconStroke} />
+      <Icon size={20} color={colors.primaryInk} strokeWidth={layout.iconStroke} />
       <AppText variant="bodyStrong" style={styles.rowLabel}>
         {label}
       </AppText>

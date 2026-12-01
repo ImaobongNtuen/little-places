@@ -52,7 +52,7 @@ export default function ExploreScreen() {
           style={styles.story}
         >
           <View style={[styles.storyRing, styles.shareRing]}>
-            <Plus size={24} color={colors.garnet} strokeWidth={2} />
+            <Plus size={24} color={colors.primaryInk} strokeWidth={2} />
           </View>
           <AppText variant="meta">Share</AppText>
         </Tappable>
@@ -190,7 +190,7 @@ const styles = StyleSheet.create({
     height: 62,
     borderRadius: radii.pill,
     borderWidth: 2,
-    borderColor: colors.garnet,
+    borderColor: colors.primaryInk,
     alignItems: 'center',
     justifyContent: 'center',
   },

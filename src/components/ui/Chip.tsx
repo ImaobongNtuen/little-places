@@ -22,7 +22,7 @@ export function Chip({ label, selected = false, onPress }: Props) {
       accessibilityState={{ selected }}
       style={[styles.chip, selected && styles.selected]}
     >
-      <AppText variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'white' : 'text'}>
+      <AppText variant={selected ? 'bodyStrong' : 'body'} color="text">
         {label}
       </AppText>
     </Tappable>
@@ -39,5 +39,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: colors.white,
   },
-  selected: { backgroundColor: colors.garnet, borderColor: colors.garnet },
+  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
 });

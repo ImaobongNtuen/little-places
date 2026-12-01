@@ -56,8 +56,8 @@ export function MemoryForm({
         </View>
       ) : (
         <Tappable onPress={addPhoto} accessibilityLabel="Add a photo" style={styles.addPhoto}>
-          <ImagePlus size={28} color={colors.garnet} strokeWidth={layout.iconStroke} />
-          <AppText variant="cardTitle" color="garnet">
+          <ImagePlus size={28} color={colors.primaryInk} strokeWidth={layout.iconStroke} />
+          <AppText variant="cardTitle" color="primaryInk">
             {photoState === 'busy' ? 'Shrinking it for you…' : 'Add a photo'}
           </AppText>
           <AppText variant="meta" color="textSecondary">
@@ -83,7 +83,7 @@ export function MemoryForm({
         </Card>
       )}
       {photoState === 'error' && (
-        <AppText variant="small" color="garnet">
+        <AppText variant="small" color="primaryInk">
           That photo didn’t load. Try another one?
         </AppText>
       )}
