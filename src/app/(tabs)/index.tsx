@@ -61,8 +61,8 @@ export default function HomeScreen() {
       </View>
 
       <View style={[styles.padded, styles.tiles]}>
-        <Tile label="On a Whim" icon={Dice5} onPress={() => soon('On a Whim')} />
         <Tile label="Nearby" icon={MapPin} onPress={() => soon('Nearby')} />
+        <Tile label="On a Whim" icon={Dice5} onPress={() => soon('On a Whim')} />
         <Tile label="Collections" icon={Layers} onPress={() => soon('Collections')} />
         <Tile label="Plan" icon={Calendar} onPress={() => router.navigate('/plan')} />
       </View>
