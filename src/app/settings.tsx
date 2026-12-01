@@ -12,6 +12,7 @@ import {
   ScreenHeader,
   Sheet,
   SwitchRow,
+  useToast,
 } from '@/components/ui';
 import { Lock, Trash2 } from '@/components/ui/icons';
 import { useJournal } from '@/features/journal/JournalContext';
@@ -20,6 +21,7 @@ import { useMyList } from '@/features/my-list/MyListContext';
 import { AREAS, usePrefs } from '@/features/onboarding/PrefsContext';
 import { usePlans } from '@/features/plan/PlansContext';
 import { clearAllLocalData } from '@/lib/storage';
+import { deleteAccountOnServer } from '@/lib/supabase';
 import { colors, layout, spacing } from '@/theme';
 
 export default function SettingsScreen() {
@@ -29,8 +31,18 @@ export default function SettingsScreen() {
   const plans = usePlans();
   const journal = useJournal();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const toast = useToast();
 
   const deleteEverything = async () => {
+    setDeleting(true);
+    // Server first: if that fails we keep local data and say so, rather than half-deleting.
+    const ok = await deleteAccountOnServer();
+    setDeleting(false);
+    if (!ok) {
+      toast('Couldn’t delete your account just now. Please try again.');
+      return;
+    }
     await clearAllLocalData();
     myList.resetAll();
     memories.resetAll();
@@ -101,7 +113,13 @@ export default function SettingsScreen() {
           This removes your list, plans, memories, photos, journal and settings for good. It can’t
           be undone.
         </AppText>
-        <Button label="Yes, delete it all" icon={Trash2} fullWidth onPress={deleteEverything} />
+        <Button
+          label={deleting ? 'Deleting…' : 'Yes, delete it all'}
+          icon={Trash2}
+          fullWidth
+          disabled={deleting}
+          onPress={deleteEverything}
+        />
         <Button
           label="Keep my account"
           variant="secondary"

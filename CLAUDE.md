@@ -113,6 +113,9 @@ src/
   lib/                  supabase client, query client, auth, motion, image utils
   data/seed/            local seed data (general activities, challenges, collections)
 supabase/migrations/    SQL schema + RLS (one file per change; never edit an applied one)
+supabase/tests/         RLS + seed tests (node:test + PGlite, with auth/storage stubs)
+supabase/functions/     Edge Functions (Deno), e.g. delete-account
+scripts/                Node scripts (seed generation/upload)
 supabase/seed.sql       activities, challenges, editorial collections, @littleplaces idea posts
 docs/                   blueprint.md, design/
 ```
@@ -156,4 +159,8 @@ npx expo start              # dev server → open in Expo Go (signed in as the p
 npx expo start --tunnel     # if the phone can't reach the PC over Wi-Fi
 npm run check               # type-check + lint + prettier check
 npm run format              # auto-format everything
+npm run test:db             # RLS privacy + seed tests on in-memory Postgres (PGlite; no Docker needed)
+npm run db:seed:generate    # regenerate supabase/seed.sql from src/data/seed
+npm run db:seed:images      # upload seed photos to Storage (needs SUPABASE_SERVICE_ROLE_KEY in .env.local)
+npx supabase db push        # apply migrations to the linked project (after `npx supabase link`)
 ```
