@@ -7,6 +7,7 @@ import {
   BackButton,
   Button,
   Chip,
+  PeoplePicker,
   Screen,
   ScreenHeader,
   TextField,
@@ -30,6 +31,7 @@ export default function NewPlanScreen() {
   const [date, setDate] = useState<string | null>(params.date ?? null);
   const [someday, setSomeday] = useState(!params.date);
   const [stops, setStops] = useState<string[]>(first ? [first.id] : []);
+  const [people, setPeople] = useState<string[]>([]);
 
   // Suggest stops from My List first, then everything else.
   const suggestions = [
@@ -66,6 +68,8 @@ export default function NewPlanScreen() {
         />
       </View>
 
+      <PeoplePicker people={people} onChange={setPeople} />
+
       <View style={styles.block}>
         <AppText variant="label">Stops {stops.length ? `· ${stops.length} picked` : ''}</AppText>
         {suggestions.map((a) => (
@@ -94,8 +98,13 @@ export default function NewPlanScreen() {
             date: someday ? null : date,
             time: null,
             activityIds: stops,
+            people,
           });
-          toast('Plan saved');
+          toast(
+            people.length
+              ? `Plan saved with ${people.length} ${people.length === 1 ? 'person' : 'people'}`
+              : 'Plan saved',
+          );
           router.back();
         }}
       />

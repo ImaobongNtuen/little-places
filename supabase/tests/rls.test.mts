@@ -393,6 +393,104 @@ describe('profiles', () => {
   });
 });
 
+describe('people on plans and things done', () => {
+  let planId: string;
+
+  it('the owner can invite people; an invited account can see the plan but not change it', async () => {
+    const [p] = await as(db, B, () =>
+      rows<{ id: string }>(
+        db,
+        `insert into public.plans (user_id, title) values ($1, 'Beach day') returning id`,
+        [B],
+      ),
+    );
+    planId = p!.id;
+    await as(db, B, async () => {
+      await db.query(`insert into public.plan_items (plan_id, activity_id) values ($1, 'walk')`, [
+        planId,
+      ]);
+      await db.query(
+        `insert into public.plan_people (plan_id, profile_id, name) values ($1, $2, '@c')`,
+        [planId, C],
+      );
+      await db.query(`insert into public.plan_people (plan_id, name) values ($1, 'Tolu')`, [
+        planId,
+      ]);
+    });
+
+    assert.equal(
+      (await as(db, C, () => rows(db, `select id from public.plans where id = $1`, [planId])))
+        .length,
+      1,
+    );
+    assert.equal(
+      (
+        await as(db, C, () =>
+          rows(db, `select id from public.plan_items where plan_id = $1`, [planId]),
+        )
+      ).length,
+      1,
+    );
+    assert.equal(
+      (
+        await as(db, C, () =>
+          rows(db, `select name from public.plan_people where plan_id = $1`, [planId]),
+        )
+      ).length,
+      2,
+    );
+    const changed = await as(db, C, () =>
+      rows(db, `update public.plans set title = 'hijacked' where id = $1 returning id`, [planId]),
+    );
+    assert.equal(changed.length, 0);
+    assert.ok(
+      await as(db, C, () =>
+        rejects(db, `insert into public.plan_people (plan_id, name) values ($1, 'gatecrasher')`, [
+          planId,
+        ]),
+      ),
+    );
+  });
+
+  it('people who were not invited cannot see the plan', async () => {
+    assert.equal(
+      (await as(db, A, () => rows(db, `select id from public.plans where id = $1`, [planId])))
+        .length,
+      0,
+    );
+    assert.equal((await as(db, A, () => rows(db, `select id from public.plan_people`))).length, 0);
+  });
+
+  it('things done are private to their owner', async () => {
+    await as(db, B, () =>
+      db.query(
+        `insert into public.done_items (user_id, plan_id, title, people) values ($1, $2, 'Beach day', '{Tolu}')`,
+        [B, planId],
+      ),
+    );
+    assert.equal((await as(db, B, () => rows(db, `select * from public.done_items`))).length, 1);
+    assert.equal((await as(db, C, () => rows(db, `select * from public.done_items`))).length, 0);
+  });
+
+  it('people tagged on a memory follow its privacy', async () => {
+    const [m] = await as(db, B, () =>
+      rows<{ id: string }>(
+        db,
+        `insert into public.memories (user_id, title) values ($1, 'Sunset') returning id`,
+        [B],
+      ),
+    );
+    await as(db, B, () =>
+      db.query(`insert into public.memory_people (memory_id, name) values ($1, 'Tolu')`, [m!.id]),
+    );
+    assert.equal((await as(db, C, () => rows(db, `select * from public.memory_people`))).length, 0);
+    await as(db, B, () =>
+      db.query(`update public.memories set visibility = 'public' where id = $1`, [m!.id]),
+    );
+    assert.equal((await as(db, C, () => rows(db, `select * from public.memory_people`))).length, 1);
+  });
+});
+
 describe('deleting an account', () => {
   it('removes every row that belonged to it', async () => {
     await db.query(`delete from auth.users where id = $1`, [A]);
@@ -411,8 +509,21 @@ describe('deleting an account', () => {
       const left = await rows(db, `select 1 from public.${table} where ${column} = $1`, [A]);
       assert.equal(left.length, 0, `${table} still has rows for the deleted user`);
     }
-    assert.equal((await rows(db, `select 1 from public.memory_photos`)).length, 0);
-    assert.equal((await rows(db, `select 1 from public.plan_items`)).length, 0);
+    // Nothing left that pointed at the deleted user's memories or plans.
+    assert.equal(
+      (await rows(db, `select 1 from public.memory_photos where storage_path like $1`, [`${A}/%`]))
+        .length,
+      0,
+    );
+    assert.equal(
+      (
+        await rows(
+          db,
+          `select 1 from public.plan_items pi where not exists (select 1 from public.plans p where p.id = pi.plan_id)`,
+        )
+      ).length,
+      0,
+    );
   });
 
   it('keeps reports about a deleted account for moderators (without the link)', async () => {

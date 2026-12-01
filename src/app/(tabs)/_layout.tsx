@@ -2,20 +2,20 @@ import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 
 import { TabBar } from '@/components/ui';
+import { Compass, House, Images, MapIcon, User, type LucideIcon } from '@/components/ui/icons';
 import { usePrefs } from '@/features/onboarding/PrefsContext';
-import { Compass, House, Images, MapIcon, type LucideIcon } from '@/components/ui/icons';
 import { colors } from '@/theme';
 
-/** Active icons get a soft blue fill and a slightly heavier stroke. */
+/** Active icons are navy with a soft fill and a slightly heavier stroke. */
 function tabIcon(Icon: LucideIcon) {
   function TabIcon({ focused }: { focused: boolean }) {
     return (
       <Icon
         size={24}
-        color={focused ? colors.primaryInk : colors.text}
-        fill={focused ? colors.primaryInk : 'none'}
-        fillOpacity={focused ? 0.16 : 0}
-        strokeWidth={focused ? 2.1 : 1.6}
+        color={focused ? colors.primary : colors.textSecondary}
+        fill={focused ? colors.primary : 'none'}
+        fillOpacity={focused ? 0.12 : 0}
+        strokeWidth={focused ? 2.1 : 1.7}
       />
     );
   }
@@ -36,6 +36,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="explore" options={{ title: 'Explore', tabBarIcon: tabIcon(Compass) }} />
       <Tabs.Screen name="plan" options={{ title: 'Plan', tabBarIcon: tabIcon(MapIcon) }} />
       <Tabs.Screen name="memories" options={{ title: 'Memories', tabBarIcon: tabIcon(Images) }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: tabIcon(User) }} />
     </Tabs>
   );
 }

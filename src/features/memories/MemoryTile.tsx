@@ -11,7 +11,7 @@ import { colors, radii, spacing } from '@/theme';
 import type { Memory } from './MemoriesContext';
 
 export function memoryImage(m: Memory) {
-  if (m.photoUri) return { uri: m.photoUri };
+  if (m.photoUris[0]) return { uri: m.photoUris[0] };
   const a = m.activityId ? getActivity(m.activityId) : undefined;
   return a ? seedImages[a.image] : null;
 }

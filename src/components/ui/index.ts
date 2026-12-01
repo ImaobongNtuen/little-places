@@ -19,3 +19,5 @@ export { Tile } from './Tile';
 export { Segmented, SwitchRow, TextField } from './Fields';
 export { Sheet } from './Sheet';
 export { ToastProvider, useToast } from './Toast';
+export { PeoplePicker, PeopleStack, PersonBubble } from './People';
+export { PhotoPicker } from './PhotoPicker';

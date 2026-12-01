@@ -6,15 +6,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import MapView, { type MapStyleElement } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import {
-  AppText,
-  Button,
-  IconButton,
-  SearchBar,
-  Tappable,
-  useTabBarClearance,
-  useToast,
-} from '@/components/ui';
+import { AppText, Button, IconButton, SearchBar, Tappable, useToast } from '@/components/ui';
 import { Dice5, List, LocateFixed, Plus } from '@/components/ui/icons';
 import { activities } from '@/data/seed/activities';
 import { seedImages } from '@/data/seed/images';
@@ -64,7 +56,7 @@ const ANDROID_STYLE: MapStyleElement[] = [
 
 export default function PlanMapScreen() {
   const insets = useSafeAreaInsets();
-  const bottom = useTabBarClearance() - spacing.md;
+  const bottom = spacing.md;
   const { prefs } = usePrefs();
   const { plans } = usePlans();
   const gate = useSignUpGate();
@@ -204,8 +196,8 @@ const styles = StyleSheet.create({
   search: { flex: 1 },
   sheet: {
     position: 'absolute',
-    left: layout.tabBarInset,
-    right: layout.tabBarInset,
+    left: layout.sheetInset,
+    right: layout.sheetInset,
     backgroundColor: colors.white,
     borderRadius: 28,
     padding: spacing.lg,

@@ -6,6 +6,7 @@ import {
   AppText,
   Button,
   Card,
+  PeopleStack,
   EmptyState,
   Fab,
   BackButton,
@@ -83,20 +84,26 @@ export default function PlansScreen() {
 }
 
 function PlanCard({ plan }: { plan: Plan }) {
-  const { markDone, removePlan } = usePlans();
+  const { removePlan } = usePlans();
   const toast = useToast();
   const stops = plan.activityIds.map(getActivity).filter((a) => a !== undefined);
 
   return (
     <Card style={styles.card}>
       <View style={styles.cardHead}>
-        <View style={styles.flex}>
+        <Tappable
+          onPress={() => router.push(`/plans/${plan.id}`)}
+          accessibilityRole="link"
+          accessibilityLabel={`Open ${plan.title}`}
+          style={styles.flex}
+        >
           <AppText variant="cardTitle">{plan.title}</AppText>
           <AppText variant="meta" color="textSecondary">
             {plan.date ? friendlyDate(plan.date) : 'Someday'}
             {plan.time ? ` · ${plan.time}` : ''}
           </AppText>
-        </View>
+        </Tappable>
+        <PeopleStack people={plan.people} size={26} />
         <Tappable
           onPress={() => {
             removePlan(plan.id);
@@ -131,12 +138,7 @@ function PlanCard({ plan }: { plan: Plan }) {
         label="Mark as done"
         icon={Check}
         size="sm"
-        onPress={() => {
-          const n = markDone(plan.id);
-          toast(
-            n === 1 ? 'Look at you go! Saved to Memories' : `Look at you go! ${n} memories saved`,
-          );
-        }}
+        onPress={() => router.push(`/plans/${plan.id}/done`)}
       />
     </Card>
   );

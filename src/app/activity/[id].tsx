@@ -13,7 +13,6 @@ import {
   Screen,
   ScreenHeader,
   BackButton,
-  useToast,
 } from '@/components/ui';
 import {
   Bookmark,
@@ -34,7 +33,10 @@ import { seedImages } from '@/data/seed/images';
 import { budgetLabels, timeLabels, type Activity } from '@/data/seed/types';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { useMemories } from '@/features/memories/MemoriesContext';
+import { AddToListSheet } from '@/features/lists/AddToListSheet';
+import { useLists } from '@/features/lists/ListsContext';
 import { useMyList } from '@/features/my-list/MyListContext';
+import { AddToPlanSheet } from '@/features/plan/AddToPlanSheet';
 import { colors, layout, radii, shadows, spacing } from '@/theme';
 
 const settingLabels: Record<Activity['setting'], string> = {
@@ -53,10 +55,12 @@ export default function ActivityDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const activity = id ? getActivity(id) : undefined;
   const insets = useSafeAreaInsets();
-  const { isInList, isSaved, toggleInList, toggleSaved } = useMyList();
+  const { isInList, isSaved, toggleSaved } = useMyList();
+  const { lists } = useLists();
   const { memories } = useMemories();
   const gate = useSignUpGate();
-  const toast = useToast();
+  const [listOpen, setListOpen] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
   // Captured once per visit so render stays pure.
   const [weekAgo] = useState(() => Date.now() - 7 * 86_400_000);
 
@@ -73,7 +77,7 @@ export default function ActivityDetailScreen() {
     );
   }
 
-  const inList = isInList(activity.id);
+  const inList = isInList(activity.id) || lists.some((l) => l.activityIds.includes(activity.id));
   const saved = isSaved(activity.id);
   // Real count from completed memories this week; hidden when 0.
   const doneThisWeek = memories.filter(
@@ -185,26 +189,30 @@ export default function ActivityDetailScreen() {
 
       <View style={[styles.bar, shadows.float, { paddingBottom: insets.bottom + spacing.sm }]}>
         <Button
-          label={inList ? 'In my list' : 'My list'}
+          label={inList ? 'In a list' : 'Add to list'}
           icon={inList ? Check : Plus}
           variant="outline"
           style={styles.barBtn}
-          onPress={() =>
-            gate(() => {
-              toggleInList(activity.id);
-              toast(inList ? 'Removed from My List' : 'Added to My List');
-            })
-          }
+          onPress={() => gate(() => setListOpen(true))}
         />
         <Button
           label="Add to a plan"
           icon={CalendarDays}
           style={styles.barBtnWide}
-          onPress={() =>
-            gate(() => router.push({ pathname: '/plan/new', params: { activityId: activity.id } }))
-          }
+          onPress={() => gate(() => setPlanOpen(true))}
         />
       </View>
+
+      <AddToListSheet
+        activityId={activity.id}
+        visible={listOpen}
+        onClose={() => setListOpen(false)}
+      />
+      <AddToPlanSheet
+        activityId={activity.id}
+        visible={planOpen}
+        onClose={() => setPlanOpen(false)}
+      />
     </View>
   );
 }

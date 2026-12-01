@@ -31,7 +31,8 @@ export default function MemoryScreen() {
           felt: memory.felt,
           isFavourite: memory.isFavourite,
           shared: memory.visibility === 'public',
-          photoUri: memory.photoUri,
+          photoUris: memory.photoUris,
+          people: memory.people,
         }
       : null,
   );
@@ -44,7 +45,9 @@ export default function MemoryScreen() {
       felt: draft.felt,
       isFavourite: draft.isFavourite,
       visibility: draft.shared ? 'public' : 'private',
-      photoUri: draft.photoUri,
+      people: draft.people,
+      // A memory always keeps at least one photo.
+      ...(draft.photoUris.length ? { photoUris: draft.photoUris } : {}),
     });
     // Only react to edits, not to the memory object we just wrote.
     // eslint-disable-next-line react-hooks/exhaustive-deps

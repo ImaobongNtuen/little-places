@@ -7,7 +7,9 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/ui';
 import { SignUpGateProvider } from '@/features/auth/SignUpGate';
+import { ThingsDoneProvider } from '@/features/done/ThingsDoneContext';
 import { JournalProvider } from '@/features/journal/JournalContext';
+import { ListsProvider } from '@/features/lists/ListsContext';
 import { MemoriesProvider } from '@/features/memories/MemoriesContext';
 import { MyListProvider } from '@/features/my-list/MyListContext';
 import { PrefsProvider, usePrefs } from '@/features/onboarding/PrefsContext';
@@ -25,18 +27,22 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <PrefsProvider>
         <MemoriesProvider>
-          <PlansProvider>
-            <MyListProvider>
-              <JournalProvider>
-                <ToastProvider>
-                  <SignUpGateProvider>
-                    <StatusBar style="dark" />
-                    {fontsReady && <AppStack />}
-                  </SignUpGateProvider>
-                </ToastProvider>
-              </JournalProvider>
-            </MyListProvider>
-          </PlansProvider>
+          <ThingsDoneProvider>
+            <PlansProvider>
+              <ListsProvider>
+                <MyListProvider>
+                  <JournalProvider>
+                    <ToastProvider>
+                      <SignUpGateProvider>
+                        <StatusBar style="dark" />
+                        {fontsReady && <AppStack />}
+                      </SignUpGateProvider>
+                    </ToastProvider>
+                  </JournalProvider>
+                </MyListProvider>
+              </ListsProvider>
+            </PlansProvider>
+          </ThingsDoneProvider>
         </MemoriesProvider>
       </PrefsProvider>
     </SafeAreaProvider>

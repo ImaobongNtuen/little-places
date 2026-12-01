@@ -9,8 +9,8 @@ import { Tappable } from './Tappable';
 type Variant = 'primary' | 'outline' | 'secondary';
 
 const variants: Record<Variant, { bg: string; border: string; fg: ColorName }> = {
-  primary: { bg: colors.primary, border: colors.primary, fg: 'text' },
-  outline: { bg: colors.white, border: colors.primaryInk, fg: 'primaryInk' },
+  primary: { bg: colors.primary, border: colors.primary, fg: 'white' },
+  outline: { bg: colors.white, border: colors.borderInput, fg: 'text' },
   secondary: { bg: colors.white, border: colors.border, fg: 'text' },
 };
 
@@ -26,7 +26,7 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-/** Pill button. Use one primary (light blue) button per card or area. */
+/** Pill button. Use one primary (navy) button per card or area. */
 export function Button({
   label,
   onPress,

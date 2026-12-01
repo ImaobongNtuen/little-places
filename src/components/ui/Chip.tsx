@@ -11,7 +11,7 @@ type Props = {
   onPress?: () => void;
 };
 
-/** Filter/answer chip. Selected = light-blue fill. */
+/** Filter/answer chip. Selected = navy fill, white text. */
 export function Chip({ label, selected = false, onPress }: Props) {
   return (
     <Tappable
@@ -22,7 +22,7 @@ export function Chip({ label, selected = false, onPress }: Props) {
       accessibilityState={{ selected }}
       style={[styles.chip, selected && styles.selected]}
     >
-      <AppText variant={selected ? 'bodyStrong' : 'body'} color="text">
+      <AppText variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'white' : 'text'}>
         {label}
       </AppText>
     </Tappable>

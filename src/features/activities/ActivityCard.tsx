@@ -1,74 +1,78 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, IconButton, Tappable } from '@/components/ui';
-import { Bookmark, Check, Clock, Plus, Wallet } from '@/components/ui/icons';
+import { AppText, IconButton, Tappable } from '@/components/ui';
+import { Check, Plus } from '@/components/ui/icons';
 import { seedImages } from '@/data/seed/images';
 import { budgetLabels, timeLabels, type Activity } from '@/data/seed/types';
-import { useSignUpGate } from '@/features/auth/SignUpGate';
+import { useLists } from '@/features/lists/ListsContext';
 import { useMyList } from '@/features/my-list/MyListContext';
-import { colors, layout, radii, shadows, spacing } from '@/theme';
+import { fonts, radii, spacing } from '@/theme';
 
 type Props = {
   activity: Activity;
   width?: number;
+  height?: number;
   onPress?: () => void;
+  /** Opens the "Add to a list" sheet. */
+  onAddToList?: () => void;
 };
 
-/** Photo card for "Things to do": photo + bookmark, title, two tags, Add to my list. */
-export function ActivityCard({ activity, width = 232, onPress }: Props) {
-  const { isInList, isSaved, toggleInList, toggleSaved } = useMyList();
-  const inList = isInList(activity.id);
-  const saved = isSaved(activity.id);
-  const gate = useSignUpGate();
+/**
+ * Big photo card: the photo fills the card, small pills for time and budget, the title sits
+ * over a soft dark fade, and a round button adds it to a list.
+ */
+export function ActivityCard({ activity, width = 250, height = 300, onPress, onAddToList }: Props) {
+  const { isInList } = useMyList();
+  const { lists } = useLists();
+  const listed = isInList(activity.id) || lists.some((l) => l.activityIds.includes(activity.id));
 
   return (
-    <View style={[styles.card, shadows.card, { width }]}>
-      <Tappable onPress={onPress} accessibilityLabel={activity.title} accessibilityRole="link">
+    <View style={[styles.card, { width, height }]}>
+      <Tappable
+        onPress={onPress}
+        accessibilityLabel={activity.title}
+        accessibilityRole="link"
+        style={StyleSheet.absoluteFill}
+      >
         <Image
           source={seedImages[activity.image]}
-          style={styles.photo}
+          style={StyleSheet.absoluteFill}
           contentFit="cover"
           transition={200}
           accessible={false}
         />
-      </Tappable>
-      <IconButton
-        icon={Bookmark}
-        appearance="float"
-        size={34}
-        active={saved}
-        accessibilityLabel={saved ? 'Saved. Tap to unsave' : 'Save'}
-        onPress={() => gate(() => toggleSaved(activity.id))}
-        style={styles.bookmark}
-      />
-      <View style={styles.body}>
-        <AppText variant="cardTitle" numberOfLines={2} style={styles.title}>
-          {activity.title}
-        </AppText>
-        <View style={styles.tags}>
-          <Tag icon="time" label={timeLabels[activity.timeBucket]} />
-          <Tag icon="budget" label={budgetLabels[activity.budget]} />
+        <LinearGradient colors={['rgba(13,22,36,0)', 'rgba(13,22,36,0.72)']} style={styles.fade} />
+        <View style={styles.bottom}>
+          <View style={styles.pills}>
+            <Pill label={timeLabels[activity.timeBucket]} />
+            <Pill label={budgetLabels[activity.budget]} />
+          </View>
+          <AppText variant="section" color="white" numberOfLines={2} style={styles.title}>
+            {activity.title}
+          </AppText>
         </View>
-        <Button
-          label={inList ? 'In my list' : 'Add to my list'}
-          icon={inList ? Check : Plus}
-          variant={inList ? 'outline' : 'primary'}
-          size="sm"
-          fullWidth
-          onPress={() => gate(() => toggleInList(activity.id))}
+      </Tappable>
+      {onAddToList && (
+        <IconButton
+          icon={listed ? Check : Plus}
+          appearance="float"
+          size={36}
+          active={listed}
+          accessibilityLabel={listed ? 'In your lists. Change lists' : 'Add to a list'}
+          onPress={onAddToList}
+          style={styles.add}
         />
-      </View>
+      )}
     </View>
   );
 }
 
-function Tag({ icon, label }: { icon: 'time' | 'budget'; label: string }) {
-  const Icon = icon === 'time' ? Clock : Wallet;
+function Pill({ label }: { label: string }) {
   return (
-    <View style={styles.tag}>
-      <Icon size={14} color={colors.textSecondary} strokeWidth={layout.iconStroke + 0.1} />
-      <AppText variant="meta" color="textSecondary">
+    <View style={styles.pill}>
+      <AppText variant="meta" color="white">
         {label}
       </AppText>
     </View>
@@ -76,17 +80,24 @@ function Tag({ icon, label }: { icon: 'time' | 'budget'; label: string }) {
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.white,
-    borderRadius: radii.card,
-    borderWidth: 1,
-    borderColor: colors.border,
-    overflow: 'hidden',
+  card: { borderRadius: radii.xl, overflow: 'hidden' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '60%' },
+  bottom: {
+    position: 'absolute',
+    left: spacing.md,
+    right: spacing.md,
+    bottom: spacing.md,
+    gap: spacing.xs,
   },
-  photo: { width: '100%', height: 140, backgroundColor: colors.surface },
-  bookmark: { position: 'absolute', top: 10, right: 10 },
-  body: { padding: spacing.sm, gap: spacing.xs },
-  title: { minHeight: 40 },
-  tags: { flexDirection: 'row', gap: spacing.sm },
-  tag: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+  pills: { flexDirection: 'row', gap: 6 },
+  pill: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: radii.pill,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.35)',
+  },
+  title: { fontFamily: fonts.display.bold, fontSize: 22, lineHeight: 27 },
+  add: { position: 'absolute', top: spacing.sm, right: spacing.sm },
 });

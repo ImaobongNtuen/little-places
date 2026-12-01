@@ -15,7 +15,9 @@ import {
   useToast,
 } from '@/components/ui';
 import { Lock, Trash2 } from '@/components/ui/icons';
+import { useThingsDone } from '@/features/done/ThingsDoneContext';
 import { useJournal } from '@/features/journal/JournalContext';
+import { useLists } from '@/features/lists/ListsContext';
 import { useMemories } from '@/features/memories/MemoriesContext';
 import { useMyList } from '@/features/my-list/MyListContext';
 import { AREAS, usePrefs } from '@/features/onboarding/PrefsContext';
@@ -30,6 +32,8 @@ export default function SettingsScreen() {
   const memories = useMemories();
   const plans = usePlans();
   const journal = useJournal();
+  const lists = useLists();
+  const thingsDone = useThingsDone();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const toast = useToast();
@@ -48,6 +52,8 @@ export default function SettingsScreen() {
     memories.resetAll();
     plans.resetAll();
     journal.resetAll();
+    lists.resetAll();
+    thingsDone.resetAll();
     resetPrefs();
     setConfirmOpen(false);
     router.replace('/onboarding');
@@ -110,8 +116,8 @@ export default function SettingsScreen() {
       >
         <AppText variant="section">Delete everything?</AppText>
         <AppText color="textSecondary">
-          This removes your list, plans, memories, photos, journal and settings for good. It can’t
-          be undone.
+          This removes your lists, plans, memories, photos, things done, journal and settings for
+          good. It can’t be undone.
         </AppText>
         <Button
           label={deleting ? 'Deleting…' : 'Yes, delete it all'}

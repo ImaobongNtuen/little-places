@@ -1,11 +1,17 @@
-import { Image } from 'expo-image';
-import { useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Chip, SwitchRow, Tappable, TextField } from '@/components/ui';
-import { ImagePlus, Star, X } from '@/components/ui/icons';
-import { pickAndCompressPhoto } from '@/lib/photos';
-import { colors, layout, radii, spacing } from '@/theme';
+import {
+  AppText,
+  Card,
+  Chip,
+  PeoplePicker,
+  PhotoPicker,
+  SwitchRow,
+  Tappable,
+  TextField,
+} from '@/components/ui';
+import { Star } from '@/components/ui/icons';
+import { colors, spacing } from '@/theme';
 
 export const FEELINGS = ['Happy', 'Calm', 'Proud', 'Brave', 'Cosy', 'Giddy', 'Grateful'];
 
@@ -15,10 +21,11 @@ export type MemoryDraft = {
   felt: string | null;
   isFavourite: boolean;
   shared: boolean;
-  photoUri: string | null;
+  photoUris: string[];
+  people: string[];
 };
 
-/** Photo + title + note + felt + favourite + Share to Explore (off by default). */
+/** Photos + title + people + note + felt + favourite + Share to Explore (off by default). */
 export function MemoryForm({
   draft,
   onChange,
@@ -26,74 +33,25 @@ export function MemoryForm({
   draft: MemoryDraft;
   onChange: (d: MemoryDraft) => void;
 }) {
-  const [photoState, setPhotoState] = useState<'idle' | 'busy' | 'denied' | 'error'>('idle');
   const set = (patch: Partial<MemoryDraft>) => onChange({ ...draft, ...patch });
-
-  const addPhoto = async () => {
-    setPhotoState('busy');
-    const result = await pickAndCompressPhoto();
-    if (result.status === 'picked') {
-      set({ photoUri: result.uri });
-      setPhotoState('idle');
-    } else if (result.status === 'denied') setPhotoState('denied');
-    else if (result.status === 'error') setPhotoState('error');
-    else setPhotoState('idle');
-  };
 
   return (
     <View style={styles.form}>
-      {draft.photoUri ? (
-        <View>
-          <Image source={{ uri: draft.photoUri }} style={styles.photo} contentFit="cover" />
-          <Tappable
-            onPress={() => set({ photoUri: null })}
-            accessibilityLabel="Remove photo"
-            visualSize={34}
-            style={styles.removePhoto}
-          >
-            <X size={16} color={colors.text} strokeWidth={2} />
-          </Tappable>
-        </View>
-      ) : (
-        <Tappable onPress={addPhoto} accessibilityLabel="Add a photo" style={styles.addPhoto}>
-          <ImagePlus size={28} color={colors.primaryInk} strokeWidth={layout.iconStroke} />
-          <AppText variant="cardTitle" color="primaryInk">
-            {photoState === 'busy' ? 'Shrinking it for you…' : 'Add a photo'}
-          </AppText>
-          <AppText variant="meta" color="textSecondary">
-            Optional. We make it smaller so it’s kind to your data.
-          </AppText>
-        </Tappable>
-      )}
-
-      {photoState === 'denied' && (
-        <Card tone="highlight" style={styles.notice}>
-          <AppText variant="bodyStrong" color="deep">
-            Photos are switched off for Little Places
-          </AppText>
-          <AppText variant="small" color="textSecondary">
-            That’s fine — you can still save the memory without one, or allow photos in Settings.
-          </AppText>
-          <Button
-            label="Open Settings"
-            size="sm"
-            variant="outline"
-            onPress={() => Linking.openSettings()}
-          />
-        </Card>
-      )}
-      {photoState === 'error' && (
-        <AppText variant="small" color="primaryInk">
-          That photo didn’t load. Try another one?
-        </AppText>
-      )}
+      <PhotoPicker photos={draft.photoUris} onChange={(photoUris) => set({ photoUris })} />
 
       <TextField
         label="What did you do?"
-        placeholder="e.g. Sunset walk with Tolu"
+        placeholder="e.g. Sunset walk"
         value={draft.title}
         onChangeText={(title) => set({ title })}
       />
+
+      <PeoplePicker
+        people={draft.people}
+        onChange={(people) => set({ people })}
+        label="Who was there?"
+      />
+
       <TextField
         label="A few words (optional)"
         placeholder="What made it good?"
@@ -153,31 +111,6 @@ export function MemoryForm({
 
 const styles = StyleSheet.create({
   form: { gap: spacing.lg },
-  photo: { width: '100%', aspectRatio: 4 / 5, borderRadius: radii.card },
-  removePhoto: {
-    position: 'absolute',
-    top: spacing.sm,
-    right: spacing.sm,
-    width: 34,
-    height: 34,
-    borderRadius: radii.pill,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addPhoto: {
-    height: 160,
-    borderRadius: radii.card,
-    borderWidth: 1.5,
-    borderStyle: 'dashed',
-    borderColor: colors.soft,
-    backgroundColor: colors.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingHorizontal: spacing.lg,
-  },
-  notice: { gap: spacing.xs },
   block: { gap: spacing.sm },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
   switches: { overflow: 'hidden' },

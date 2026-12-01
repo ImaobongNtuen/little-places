@@ -13,7 +13,7 @@ type Props = {
   days?: number;
 };
 
-/** Horizontal strip of upcoming days. Selected day = light blue. */
+/** Horizontal strip of upcoming days. Selected day = navy. */
 export function WeekStrip({ selected, onSelect, marked = [], days = 14 }: Props) {
   return (
     <ScrollView
@@ -34,17 +34,17 @@ export function WeekStrip({ selected, onSelect, marked = [], days = 14 }: Props)
             accessibilityLabel={`${weekdayShort(d)} ${d.getDate()}`}
             style={[styles.day, active && styles.dayActive]}
           >
-            <AppText variant="meta" color={active ? 'text' : 'textSecondary'}>
+            <AppText variant="meta" color={active ? 'white' : 'textSecondary'}>
               {weekdayShort(d)}
             </AppText>
-            <AppText variant="cardTitle" color="text">
+            <AppText variant="cardTitle" color={active ? 'white' : 'text'}>
               {d.getDate()}
             </AppText>
             <View
               style={[
                 styles.dot,
                 marked.includes(iso) && {
-                  backgroundColor: active ? colors.text : colors.primaryInk,
+                  backgroundColor: active ? colors.white : colors.accent,
                 },
               ]}
             />

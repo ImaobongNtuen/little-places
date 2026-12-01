@@ -44,7 +44,7 @@ export function SwitchRow({ label, description, value, onValueChange }: SwitchRo
       <Switch
         value={value}
         onValueChange={onValueChange}
-        trackColor={{ true: colors.primaryInk, false: colors.borderInput }}
+        trackColor={{ true: colors.primary, false: colors.borderInput }}
         thumbColor={colors.white}
         ios_backgroundColor={colors.borderInput}
         accessibilityLabel={label}
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     padding: 4,
     borderRadius: radii.pill,
-    backgroundColor: colors.primarySoft,
+    backgroundColor: colors.surface,
   },
   segment: {
     flex: 1,
@@ -120,5 +120,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  segmentActive: { backgroundColor: colors.primary },
+  segmentActive: {
+    backgroundColor: colors.white,
+    boxShadow: '0px 1px 4px 0px rgba(20, 36, 59, 0.12)',
+  },
 });

@@ -6,46 +6,65 @@ import { seedImages } from '@/data/seed/images';
 import type { Category } from '@/data/seed/types';
 import type { Memory } from '@/features/memories/MemoriesContext';
 
+type Img = ImageSource | number;
+
 export type FeedPost = {
   id: string;
   kind: 'idea' | 'mine';
   handle: string;
   label: string;
   caption: string;
-  image: ImageSource | number | null;
+  /** Cover image (first photo). */
+  image: Img | null;
+  /** Every photo in the post, cover first. */
+  images: Img[];
   activityId: string | null;
   category: Category | null;
+  /** People tagged in a memory. */
+  people: string[];
 };
 
 /** An Explore post = a memory shared publicly. Idea posts fill the cold start. */
 export function buildFeed(memories: Memory[]): FeedPost[] {
   const mine: FeedPost[] = memories
     .filter((m) => m.visibility === 'public')
-    .map((m) => ({
-      id: m.id,
-      kind: 'mine',
-      handle: 'you',
-      label: m.title,
-      caption: m.note || m.title,
-      image: m.photoUri
-        ? { uri: m.photoUri }
-        : m.activityId
-          ? (seedImages[getActivity(m.activityId)?.image ?? 'garden'] as number)
-          : null,
-      activityId: m.activityId,
-      category: m.activityId ? (getActivity(m.activityId)?.category ?? null) : null,
-    }));
+    .map((m) => {
+      const photos: Img[] = m.photoUris.map((uri) => ({ uri }));
+      const fallback = m.activityId ? getActivity(m.activityId) : undefined;
+      const images = photos.length
+        ? photos
+        : fallback
+          ? [seedImages[fallback.image] as number]
+          : [];
+      return {
+        id: m.id,
+        kind: 'mine' as const,
+        handle: 'you',
+        label: m.title,
+        caption: m.note || m.title,
+        image: images[0] ?? null,
+        images,
+        activityId: m.activityId,
+        category: fallback?.category ?? null,
+        people: m.people,
+      };
+    });
 
-  const ideas: FeedPost[] = ideaPosts.map((p) => ({
-    id: p.id,
-    kind: 'idea',
-    handle: OFFICIAL_HANDLE,
-    label: p.label,
-    caption: p.caption,
-    image: seedImages[p.image] as number,
-    activityId: p.activityId,
-    category: getActivity(p.activityId)?.category ?? null,
-  }));
+  const ideas: FeedPost[] = ideaPosts.map((p) => {
+    const image = seedImages[p.image] as number;
+    return {
+      id: p.id,
+      kind: 'idea',
+      handle: OFFICIAL_HANDLE,
+      label: p.label,
+      caption: p.caption,
+      image,
+      images: [image],
+      activityId: p.activityId,
+      category: getActivity(p.activityId)?.category ?? null,
+      people: [],
+    };
+  });
 
   return [...mine, ...ideas];
 }

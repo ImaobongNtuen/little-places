@@ -11,22 +11,32 @@ closely, and give every other screen the same visual language. **Where the bluep
 
 ## Navigation
 
-Floating bottom tabs (4): **Home · Explore · Plan · Memories**. **My List lives inside Profile** (not a tab).
-Active tab: tinted blue icon, bold `primaryInk` label, short blue underline. Inactive: outline icon, dark label.
+Little Places is a **bucket-list app**: find things, put them on lists, make plans with people, finish
+them (with photos → a memory; without → "Things done" on the profile), and see how often you get out.
 
-| Screen        | Header left                          | Header right                               |
-| ------------- | ------------------------------------ | ------------------------------------------ |
-| Home          | logo (pin + globe) + "Little Places" | bell (red dot when unread) + profile photo |
-| Explore, Plan | Fraunces page title                  | profile photo                              |
-| Memories      | Fraunces page title                  | **Journal** button                         |
+Docked bottom navigation (5, standard — **not floating**): **Home · Explore · Plan · Memories · Profile**.
+Active tab: navy icon (soft fill) + bold navy label. Inactive: grey outline icon + label.
+
+| Screen   | Top                                                                                      |
+| -------- | ---------------------------------------------------------------------------------------- |
+| Home     | pale-blue wash, "<Area>? Say less." + bell + avatar, "Tell me the vibe" pill → On a Whim |
+| Explore  | title + avatar, search, Instagram-style grid (tiles show **only the @handle**)           |
+| Plan     | full-screen map (see below)                                                              |
+| Memories | title + **notes** (Journal) and **search** icons                                         |
+| Profile  | title + settings; lists, Things done, shared posts, Journal                              |
+
+Home order: header → vibe pill → **Up next** plan card (mini map) → **Your outings** calendar
+(week / month / year) → Things to do near you (big photo cards) → **Curated lists**.
 
 **Plan tab = map** (Apple/Google POIs filtered to fun categories — the provider's labels, not our listings), search + one-time locate button, bottom sheet (no chips): idea photos, "Surprise me" → On a Whim, Make a plan, Your plans (`/plans`).
 
-Pushed screens: Profile (→ My List, settings), Activity detail, On a Whim, Post detail, Journal,
-Onboarding, "See all" lists. `/soon` is a temporary stand-in for screens not built yet.
+Pushed screens: Activity detail, Post detail (photo hero + curved sheet + "Add to my plans"), On a Whim,
+plans/[id] (people, stops), plans/[id]/done (finish), lists/[id], My List, Journal, Settings, Onboarding,
+"See all" lists. `/soon` is a temporary stand-in for screens not built yet.
 
 **Until Supabase (M4):** data lives on the device via `usePersistentState` (`src/lib/storage.ts`) in
-feature contexts (MyList, Plans, Memories, Journal, Prefs). Save/plan/log/like/comment actions go through
+feature contexts (MyList, Lists, Plans, Memories, ThingsDone, Journal, Prefs). People are names/@handles
+until accounts exist. Save/plan/log/like/comment actions go through
 `useSignUpGate()`, which shows the sign-up sheet once per session. Screen designs: Paper "LP" + the Figma file.
 
 **Logo:** a navy (`deep`) map pin whose head is a globe (pale lines), with a gold sparkle (`LogoMark`).
@@ -46,19 +56,21 @@ Source of truth for branding + Home is the Paper file **"LP"** (brand board, spl
   `expo-image` for photos. `expo-image-picker` only when the user taps "add photo"; compress before upload.
 - Runs in **Expo Go** until the development build (needed for Google sign-in).
 
-## Design system: "Coastal calm"
+## Design system: "Sky"
 
-Bright, clean, white, with a subtle cool palette around a light-blue primary. Standard iOS/Android patterns.
+A clean, standard iOS feel: white, a pale-blue wash, **navy pills** for primary actions, a bright blue accent,
+big photo cards with text over a soft fade, serif headlines.
 Photos and content do the talking. Tokens live in `src/theme/`. **Never hard-code colours, sizes or font names.
 Never add new colours.**
 
 ```ts
 bg: '#FFFFFF'            // every screen
-primary: '#A9CFF2'       // LIGHT BLUE fill: buttons, selected chips, FAB, active day — always DARK text on it
-primaryInk: '#1F5C8F'    // deeper blue: links ("See all →"), icons, active tab, outline buttons on white
-primarySoft: '#EDF5FC'   // pale blue surfaces (map backdrop, segmented track)
+primary: '#14243B'       // NAVY pill: primary buttons, selected chips, FAB, active tab, today — WHITE text on it
+primaryInk: '#1F5C8F'    // blue links ("See all →") and icons on white
+accent: '#4A8FE7'        // bright blue: outing dots/bars, location dot, active photo ring
+primarySoft: '#EAF2FD'   // pale blue wash (top of Home, map backdrop)
 deep: '#173A5E'          // navy: logo pin + wordmark, headings on tinted cards, strong collection cards
-surface: '#F2F6FA'       // quick-action tiles, photo placeholders
+surface: '#F4F6FA'       // neutral surfaces, segmented track, photo placeholders
 highlight: '#EEF3F9'     // challenge / highlight cards (border highlightBorder '#DEE7F1')
 soft: '#DCEAF7'          // secondary collection cards, soft fills
 text: '#15202B'          // primary text;  textSecondary: '#4E5C6A'
@@ -67,7 +79,7 @@ sparkleGold: '#F2B544', sparkleCoral: '#E8806F'   // decorative only (gold is th
 notify: '#D64545'        // notification dot
 ```
 
-**One light-blue primary action per card/area.** Never put light-blue text on white (fails contrast) — use `primaryInk`.
+**One navy primary action per card/area.** Secondary buttons are white with a hairline border.
 
 Type. **Fraunces 700:** page titles, section headings, the wordmark, collection names. **Nunito:** everything else
 (card titles 800, tags 600, buttons 800). Sizes: page title 28, section heading 20, card title 15, body 14,
@@ -77,11 +89,12 @@ Shape and depth:
 
 - **Card:** white, 1px `border`, radius 14, shadow `0 2px 8px rgba(23,58,94,0.08)`. Photos have rounded top corners, cover fit.
 - **Tile:** radius 14, `surface` fill, soft shadow.
-- **Buttons and search:** full pills. Primary = light blue + dark text. Secondary = white (e.g. round icon buttons).
+- **Buttons and search:** full pills. Primary = navy + white text. Secondary = white with border.
+- **Photo cards:** radius 24, full-bleed photo, dark fade at the bottom, white serif title, translucent pills.
 - **Touch targets ≥ 44pt**, even when the visual is smaller (use `hitSlop`).
 - **Signature details:** small coral + gold 4-point sparkles by the page title. Section header = `[icon] Fraunces heading … See all →`
   (`primaryInk`). Bookmark = white circle on the top-right of photo cards. Carousel dots: active = blue pill,
-  inactive = `dotInactive`. Floating tab bar: white, radius 22, 1px border, soft shadow, inset 14px.
+  inactive = `dotInactive`. Tab bar: docked, white, hairline top border.
 
 Components (`src/components/ui/`, import from `@/components/ui`): `AppText`, `Tappable`, `Button`, `IconButton`, `Chip`, `Card`, `Logo`/`LogoMark`,
 `PhotoCard`, `Tile`, `SectionHeader`, `SearchBar`, `TabBar`, `Avatar`, `Sparkle`, `CarouselDots`, `Fab`, `Screen`,
@@ -89,7 +102,13 @@ Components (`src/components/ui/`, import from `@/components/ui`): `AppText`, `Ta
 
 ## Product rules for screens
 
-- Ticking things off is **per activity only**. **No life list, scores, streaks, counters or progress tracking anywhere.**
+- **Outings calendar** (user decision, Dec 2026 — replaces the old "no counters" rule): Home shows how often you
+  went out this week / month / year, counting memories + things done. Copy stays encouraging, never guilt-trippy
+  ("A fresh week. Where to first?"). No badges, scores or broken-streak messages.
+- **Finishing a plan:** with ≥1 photo it becomes a **memory** (with its people); with no photos it becomes a
+  **thing done** on the profile. Logging by hand follows the same rule. A memory always has a photo.
+- People can be added to **plans** and **memories** (names/@handles now; real accounts after Supabase).
+- Users make their own **lists** (private); **Curated lists** are editorial.
 - Every list/screen has **loading (skeletons), empty (friendly copy) and error** states.
 - Guests can browse everything. The app asks them to sign up only when they save, plan, log a memory,
   like, comment or post.

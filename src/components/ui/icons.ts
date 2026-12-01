@@ -3,7 +3,9 @@
 // blocked by ESLint. Need a new icon? Add it here (file names are kebab-case).
 export type { LucideIcon } from 'lucide-react-native';
 
+export { default as ArrowLeft } from 'lucide-react-native/icons/arrow-left';
 export { default as ArrowRight } from 'lucide-react-native/icons/arrow-right';
+export { default as ArrowUpRight } from 'lucide-react-native/icons/arrow-up-right';
 export { default as Ban } from 'lucide-react-native/icons/ban';
 export { default as Bell } from 'lucide-react-native/icons/bell';
 export { default as Bookmark } from 'lucide-react-native/icons/bookmark';
@@ -13,6 +15,7 @@ export { default as Camera } from 'lucide-react-native/icons/camera';
 export { default as Check } from 'lucide-react-native/icons/check';
 export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
 export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
+export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as Compass } from 'lucide-react-native/icons/compass';
 export { default as Dice5 } from 'lucide-react-native/icons/dice-5';
@@ -27,6 +30,7 @@ export { default as Info } from 'lucide-react-native/icons/info';
 export { default as Layers } from 'lucide-react-native/icons/layers';
 export { default as Lightbulb } from 'lucide-react-native/icons/lightbulb';
 export { default as List } from 'lucide-react-native/icons/list';
+export { default as ListPlus } from 'lucide-react-native/icons/list-plus';
 export { default as LocateFixed } from 'lucide-react-native/icons/locate-fixed';
 export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as Mail } from 'lucide-react-native/icons/mail';
@@ -45,6 +49,7 @@ export { default as Star } from 'lucide-react-native/icons/star';
 export { default as Sun } from 'lucide-react-native/icons/sun';
 export { default as Trash2 } from 'lucide-react-native/icons/trash-2';
 export { default as User } from 'lucide-react-native/icons/user';
+export { default as UserPlus } from 'lucide-react-native/icons/user-plus';
 export { default as Users } from 'lucide-react-native/icons/users';
 export { default as Wallet } from 'lucide-react-native/icons/wallet';
 export { default as WifiOff } from 'lucide-react-native/icons/wifi-off';

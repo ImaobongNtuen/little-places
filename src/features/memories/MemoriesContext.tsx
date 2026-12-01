@@ -4,6 +4,10 @@ import { newId, usePersistentState } from '@/lib/storage';
 
 export type Visibility = 'private' | 'public';
 
+/**
+ * A memory always has at least one photo — an outing finished without photos becomes a
+ * "thing done" on your profile instead (see ThingsDoneContext).
+ */
 export type Memory = {
   id: string;
   title: string;
@@ -12,15 +16,21 @@ export type Memory = {
   isFavourite: boolean;
   /** Private by default. Public = shown in Explore; can be undone any time. */
   visibility: Visibility;
-  photoUri: string | null;
+  /** Compressed local photo URIs, in order. */
+  photoUris: string[];
+  /** People who were there (names or @handles until accounts exist). */
+  people: string[];
   activityId: string | null;
   /** Album this memory belongs to (e.g. the plan it came from). Null = grouped by month. */
   album?: string | null;
   completedAt: string; // ISO
 };
 
-export type NewMemory = Omit<Memory, 'id' | 'completedAt' | 'isFavourite' | 'visibility'> &
-  Partial<Pick<Memory, 'isFavourite' | 'visibility' | 'completedAt'>>;
+export type NewMemory = Omit<
+  Memory,
+  'id' | 'completedAt' | 'isFavourite' | 'visibility' | 'people'
+> &
+  Partial<Pick<Memory, 'isFavourite' | 'visibility' | 'completedAt' | 'people'>>;
 
 type MemoriesState = {
   memories: Memory[];
@@ -34,8 +44,25 @@ type MemoriesState = {
 
 const MemoriesContext = createContext<MemoriesState | null>(null);
 
+/** Memories saved by earlier versions had a single `photoUri` and no people. */
+type StoredMemory = Omit<Memory, 'photoUris' | 'people'> & {
+  photoUris?: string[];
+  people?: string[];
+  photoUri?: string | null;
+};
+
+function upgrade(m: StoredMemory): Memory {
+  const { photoUri, ...rest } = m;
+  return {
+    ...rest,
+    photoUris: m.photoUris ?? (photoUri ? [photoUri] : []),
+    people: m.people ?? [],
+  };
+}
+
 export function MemoriesProvider({ children }: { children: ReactNode }) {
-  const [memories, setMemories, loaded, reset] = usePersistentState<Memory[]>('memories', []);
+  const [stored, setStored, loaded, reset] = usePersistentState<StoredMemory[]>('memories', []);
+  const memories = useMemo(() => stored.map(upgrade), [stored]);
 
   const addMemory = useCallback(
     (m: NewMemory) => {
@@ -43,24 +70,25 @@ export function MemoriesProvider({ children }: { children: ReactNode }) {
         isFavourite: false,
         visibility: 'private',
         completedAt: new Date().toISOString(),
+        people: [],
         ...m,
         id: newId(),
       };
-      setMemories((all) => [memory, ...all]);
+      setStored((all) => [memory, ...all]);
       return memory;
     },
-    [setMemories],
+    [setStored],
   );
 
   const updateMemory = useCallback(
     (id: string, patch: Partial<Memory>) =>
-      setMemories((all) => all.map((m) => (m.id === id ? { ...m, ...patch } : m))),
-    [setMemories],
+      setStored((all) => all.map((m) => (m.id === id ? { ...upgrade(m), ...patch } : m))),
+    [setStored],
   );
 
   const removeMemory = useCallback(
-    (id: string) => setMemories((all) => all.filter((m) => m.id !== id)),
-    [setMemories],
+    (id: string) => setStored((all) => all.filter((m) => m.id !== id)),
+    [setStored],
   );
 
   const value = useMemo<MemoriesState>(

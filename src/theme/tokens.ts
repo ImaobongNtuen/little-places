@@ -1,13 +1,15 @@
-// "Little Places · Coastal calm" design tokens.
+// "Little Places · Sky" design tokens: a clean, standard iOS feel — white, a pale-blue wash,
+// navy pills for primary actions and a bright blue accent.
 // Screens and components read from here; never hard-code values or add new colours.
 
 export const colors = {
   bg: '#FFFFFF', // every screen
-  primary: '#A9CFF2', // light blue: primary fills (buttons, selected chips, FAB, active day) — dark text on it
-  primaryInk: '#1F5C8F', // deeper blue: links, icons, active tab, outline buttons on white (4.5:1+)
-  primarySoft: '#EDF5FC', // pale blue surfaces (map backdrop, segmented track)
+  primary: '#14243B', // navy pill: primary buttons, selected chips, active tab, today — WHITE text on it
+  primaryInk: '#1F5C8F', // blue links and icons on white (4.5:1+)
+  accent: '#4A8FE7', // bright blue: outing dots, location, rings, progress
+  primarySoft: '#EAF2FD', // pale blue wash (top of Home, map backdrop, segmented track)
   deep: '#173A5E', // navy: logo pin + wordmark, headings on tinted cards, strong collection cards
-  surface: '#F2F6FA', // quick-action tiles, photo placeholders
+  surface: '#F4F6FA', // neutral cool surfaces: tiles, photo placeholders, inputs
   highlight: '#EEF3F9', // challenge / highlight cards
   highlightBorder: '#DEE7F1',
   soft: '#DCEAF7', // secondary collection cards, soft fills
@@ -38,6 +40,7 @@ export const radii = {
   sm: 10,
   card: 14,
   tabBar: 22,
+  xl: 24,
   pill: 999,
 } as const;
 
@@ -51,7 +54,7 @@ export const shadows = {
 export const layout = {
   screenPadding: 20,
   minTouch: 44,
-  tabBarHeight: 70,
-  tabBarInset: 14,
+  /** Side gap for floating sheets (e.g. the Plan map card). */
+  sheetInset: 14,
   iconStroke: 1.7,
 } as const;

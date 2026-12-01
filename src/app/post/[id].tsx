@@ -1,54 +1,61 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Share, StyleSheet, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
-  Avatar,
   BackButton,
   Button,
-  Card,
   EmptyState,
   IconButton,
-  LogoMark,
+  PeopleStack,
   Screen,
   ScreenHeader,
   Sheet,
+  Sparkle,
   Tappable,
-  TextField,
   useToast,
 } from '@/components/ui';
 import {
-  Bookmark,
-  Check,
+  ArrowUpRight,
+  ChevronLeft,
   Ellipsis,
+  Flag,
   Heart,
   Lock,
-  MessageCircle,
-  Plus,
+  MapPin,
   Share2,
 } from '@/components/ui/icons';
+import { getActivity } from '@/data/seed/activities';
+import { budgetLabels, timeLabels } from '@/data/seed/types';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { ReportSheet } from '@/features/explore/ReportSheet';
 import { buildFeed } from '@/features/explore/feed';
 import { useMemories } from '@/features/memories/MemoriesContext';
-import { useMyList } from '@/features/my-list/MyListContext';
-import { colors, layout, radii, spacing } from '@/theme';
+import { usePrefs } from '@/features/onboarding/PrefsContext';
+import { AddToPlanSheet } from '@/features/plan/AddToPlanSheet';
+import { usePlans } from '@/features/plan/PlansContext';
+import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 
 export default function PostScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { memories, updateMemory } = useMemories();
-  const post = useMemo(() => buildFeed(memories).find((p) => p.id === id), [memories, id]);
-  const { isInList, toggleInList, isSaved, toggleSaved } = useMyList();
+  const { plans } = usePlans();
+  const { prefs } = usePrefs();
+  const feed = useMemo(() => buildFeed(memories), [memories]);
+  const post = feed.find((p) => p.id === id);
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const gate = useSignUpGate();
   const toast = useToast();
+
+  const [photo, setPhoto] = useState(0);
   const [liked, setLiked] = useState(false);
-  const [following, setFollowing] = useState(false);
+  const [planOpen, setPlanOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
   const [optionsOpen, setOptionsOpen] = useState(false);
-  const [comment, setComment] = useState('');
-  const [comments, setComments] = useState<string[]>([]);
 
   if (!post) {
     return (
@@ -64,141 +71,215 @@ export default function PostScreen() {
   }
 
   const isMine = post.kind === 'mine';
-  const inList = post.activityId ? isInList(post.activityId) : false;
+  const activity = post.activityId ? getActivity(post.activityId) : undefined;
+  // Thumbnails: the post's own photos, or (for single-photo posts) related ideas to hop to.
+  const related = feed.filter((p) => p.id !== post.id && p.category === post.category).slice(0, 4);
+  const thumbs =
+    post.images.length > 1
+      ? post.images.map((img, i) => ({
+          key: String(i),
+          img,
+          onPress: () => setPhoto(i),
+          active: i === photo,
+        }))
+      : [
+          { key: post.id, img: post.images[0]!, onPress: () => setPhoto(0), active: true },
+          ...related
+            .filter((p) => p.image)
+            .map((p) => ({
+              key: p.id,
+              img: p.image!,
+              onPress: () => router.replace(`/post/${p.id}`),
+              active: false,
+            })),
+        ];
+  // Who's going: people on your upcoming plans that include this activity.
+  const going = Array.from(
+    new Set(
+      plans
+        .filter((p) => p.status === 'planned' && activity && p.activityIds.includes(activity.id))
+        .flatMap((p) => p.people),
+    ),
+  );
+  const tags = [
+    ...(activity ? [timeLabels[activity.timeBucket], budgetLabels[activity.budget]] : []),
+    ...(activity?.tags ?? []),
+  ];
 
   return (
-    <Screen
-      withTabBar={false}
-      header={
-        <View style={styles.header}>
-          <BackButton />
-          <View style={styles.author}>
-            {isMine ? (
-              <Avatar size={36} />
-            ) : (
-              <View style={styles.officialAvatar}>
-                <LogoMark size={22} simple />
-              </View>
-            )}
-            <View style={styles.authorText}>
-              <AppText variant="cardTitle">@{post.handle}</AppText>
-              <AppText variant="meta" color="textSecondary">
-                {isMine ? 'Your post' : 'Idea from Little Places'}
-              </AppText>
-            </View>
-          </View>
-          {!isMine && (
-            <Button
-              label={following ? 'Following' : 'Follow'}
-              variant="outline"
-              size="sm"
-              onPress={() => gate(() => setFollowing((f) => !f))}
+    <View style={styles.root}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: insets.bottom + 120 }}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={{ height: height * 0.52 }}>
+          {post.images[photo] && (
+            <Image
+              source={post.images[photo]}
+              style={StyleSheet.absoluteFill}
+              contentFit="cover"
+              transition={200}
             />
           )}
-          <IconButton
-            icon={Ellipsis}
-            appearance="plain"
-            accessibilityLabel={isMine ? 'Post options' : 'Report'}
-            onPress={() => (isMine ? setOptionsOpen(true) : setReportOpen(true))}
-          />
         </View>
-      }
-    >
-      <View>
-        {post.image && <Image source={post.image} style={styles.photo} contentFit="cover" />}
-        {!isMine && (
-          <View style={styles.ideaBadge}>
-            <AppText variant="label" color="deep">
-              Idea
-            </AppText>
+
+        <View style={styles.sheet}>
+          {thumbs.length > 0 && (
+            <View style={styles.thumbs}>
+              {thumbs.map((t) => (
+                <Tappable
+                  key={t.key}
+                  onPress={t.onPress}
+                  accessibilityLabel={t.active ? 'Current photo' : 'Show this'}
+                  style={[styles.thumb, t.active && styles.thumbActive]}
+                >
+                  <Image source={t.img} style={StyleSheet.absoluteFill} contentFit="cover" />
+                </Tappable>
+              ))}
+            </View>
+          )}
+
+          <View style={styles.where}>
+            <MapPin size={16} color={colors.textSecondary} strokeWidth={1.8} />
+            <AppText color="textSecondary">{prefs.area ?? 'Lagos'}</AppText>
           </View>
-        )}
-      </View>
 
-      <View style={styles.actions}>
-        <IconButton
-          icon={Heart}
-          appearance="plain"
-          active={liked}
-          accessibilityLabel={liked ? 'Unlike' : 'Like'}
-          onPress={() => gate(() => setLiked((l) => !l))}
-        />
-        <IconButton icon={MessageCircle} appearance="plain" accessibilityLabel="Comments" />
-        <IconButton
-          icon={Share2}
-          appearance="plain"
-          accessibilityLabel="Share"
-          onPress={() =>
-            Share.share({ message: `${post.label} — from Little Places` }).catch(() => {})
-          }
-        />
-        <View style={styles.flex} />
-        {post.activityId && (
-          <IconButton
-            icon={Bookmark}
-            appearance="plain"
-            active={isSaved(post.activityId)}
-            accessibilityLabel="Save"
-            onPress={() => gate(() => toggleSaved(post.activityId!))}
-          />
-        )}
-      </View>
+          <AppText style={styles.title}>{post.label}</AppText>
 
-      <AppText>
-        <AppText variant="bodyStrong">@{post.handle} </AppText>
-        {post.caption}
-      </AppText>
+          <View style={styles.byline}>
+            <AppText variant="bodyStrong">@{post.handle}</AppText>
+            {!isMine && (
+              <View style={styles.ideaBadge}>
+                <Sparkle size={10} color="sparkleGold" />
+                <AppText variant="label" color="deep">
+                  Idea from Little Places
+                </AppText>
+              </View>
+            )}
+          </View>
 
-      {post.activityId && !isMine && (
-        <Card style={styles.doThis}>
-          <AppText variant="section" color="deep">
-            Looks fun? Do this too
+          {tags.length > 0 && (
+            <View style={styles.tags}>
+              {tags.map((t) => (
+                <View key={t} style={styles.tag}>
+                  <AppText variant="small">{t}</AppText>
+                </View>
+              ))}
+            </View>
+          )}
+
+          <AppText variant="section" style={styles.heading}>
+            About this
           </AppText>
-          <Tappable
-            onPress={() => router.push(`/activity/${post.activityId}`)}
-            accessibilityRole="link"
-            accessibilityLabel="See how"
-          >
-            <AppText variant="link" color="primaryInk">
-              See how it works →
-            </AppText>
-          </Tappable>
-          <Button
-            label={inList ? 'In my list' : 'Add to my list'}
-            icon={inList ? Check : Plus}
-            variant={inList ? 'outline' : 'primary'}
-            onPress={() => gate(() => toggleInList(post.activityId!))}
+          <AppText color="textSecondary" style={styles.body}>
+            {post.caption}
+            {activity && post.caption !== activity.description ? ` ${activity.description}` : ''}
+          </AppText>
+          {activity && (
+            <Tappable
+              onPress={() => router.push(`/activity/${activity.id}`)}
+              accessibilityRole="link"
+              accessibilityLabel="See how it works"
+            >
+              <AppText variant="link" color="primaryInk">
+                See how it works →
+              </AppText>
+            </Tappable>
+          )}
+
+          {isMine && post.people.length > 0 && (
+            <View style={styles.with}>
+              <PeopleStack people={post.people} size={28} max={4} />
+              <AppText color="textSecondary">With {post.people.join(', ')}</AppText>
+            </View>
+          )}
+
+          {!isMine && (
+            <Tappable
+              onPress={() => setReportOpen(true)}
+              accessibilityLabel="Report this post"
+              style={styles.report}
+            >
+              <Flag size={14} color={colors.textSecondary} strokeWidth={1.8} />
+              <AppText variant="meta" color="textSecondary">
+                Report
+              </AppText>
+            </Tappable>
+          )}
+        </View>
+      </ScrollView>
+
+      <View style={[styles.topButtons, { top: insets.top + spacing.xs }]}>
+        <IconButton
+          icon={ChevronLeft}
+          appearance="float"
+          accessibilityLabel="Go back"
+          onPress={() => router.back()}
+        />
+        <View style={styles.topRight}>
+          <IconButton
+            icon={Share2}
+            appearance="float"
+            accessibilityLabel="Share"
+            onPress={() =>
+              Share.share({ message: `${post.label} — from Little Places` }).catch(() => {})
+            }
           />
-        </Card>
+          {isMine ? (
+            <IconButton
+              icon={Ellipsis}
+              appearance="float"
+              accessibilityLabel="Post options"
+              onPress={() => setOptionsOpen(true)}
+            />
+          ) : (
+            <IconButton
+              icon={Heart}
+              appearance="float"
+              active={liked}
+              accessibilityLabel={liked ? 'Unlike' : 'Like'}
+              onPress={() => gate(() => setLiked((l) => !l))}
+            />
+          )}
+        </View>
+      </View>
+
+      {activity && (
+        <View style={[styles.bar, shadows.float, { bottom: insets.bottom + spacing.xs }]}>
+          <View style={styles.flex}>
+            <AppText variant="label" color="textSecondary">
+              {going.length ? 'Who’s going' : 'Make it a plan'}
+            </AppText>
+            {going.length ? (
+              <PeopleStack people={going} size={30} max={3} />
+            ) : (
+              <AppText variant="small" color="textSecondary">
+                Add friends when you plan it
+              </AppText>
+            )}
+          </View>
+          <Tappable
+            onPress={() => gate(() => setPlanOpen(true))}
+            accessibilityLabel="Add to my plans"
+            style={styles.cta}
+          >
+            <AppText variant="button" color="white">
+              Add to my plans
+            </AppText>
+            <View style={styles.ctaArrow}>
+              <ArrowUpRight size={18} color={colors.primary} strokeWidth={2.4} />
+            </View>
+          </Tappable>
+        </View>
       )}
 
-      <View style={styles.comments}>
-        <AppText variant="cardTitle">Comments</AppText>
-        {comments.length === 0 ? (
-          <AppText color="textSecondary">No comments yet. Say something kind.</AppText>
-        ) : (
-          comments.map((c, i) => (
-            <AppText key={i}>
-              <AppText variant="bodyStrong">@you </AppText>
-              {c}
-            </AppText>
-          ))
-        )}
-        <TextField
-          placeholder="Add a comment…"
-          value={comment}
-          onChangeText={setComment}
-          returnKeyType="send"
-          onSubmitEditing={() =>
-            comment.trim() &&
-            gate(() => {
-              setComments((c) => [...c, comment.trim()]);
-              setComment('');
-            })
-          }
+      {activity && (
+        <AddToPlanSheet
+          activityId={activity.id}
+          visible={planOpen}
+          onClose={() => setPlanOpen(false)}
         />
-      </View>
-
+      )}
       <ReportSheet
         visible={reportOpen}
         onClose={() => setReportOpen(false)}
@@ -227,55 +308,113 @@ export default function PostScreen() {
         />
         <Button
           label="Keep sharing"
-          variant="secondary"
+          variant="outline"
           fullWidth
           onPress={() => setOptionsOpen(false)}
         />
       </Sheet>
-    </Screen>
+    </View>
   );
 }
 
+const THUMB = 54;
+
 const styles = StyleSheet.create({
-  header: {
+  root: { flex: 1, backgroundColor: colors.bg },
+  flex: { flex: 1, gap: 4 },
+  sheet: {
+    marginTop: -36,
+    borderTopLeftRadius: 36,
+    borderTopRightRadius: 36,
+    backgroundColor: colors.bg,
+    paddingHorizontal: layout.screenPadding,
+    paddingBottom: spacing.xl,
+    gap: spacing.sm,
+  },
+  thumbs: {
     flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
     gap: spacing.xs,
-    paddingHorizontal: layout.screenPadding,
-    paddingVertical: spacing.xs,
+    marginTop: -THUMB / 2 - 4,
+    marginBottom: spacing.xs,
   },
-  author: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  authorText: { flexShrink: 1 },
-  officialAvatar: {
-    width: 36,
-    height: 36,
+  thumb: {
+    width: THUMB,
+    height: THUMB,
     borderRadius: radii.pill,
+    overflow: 'hidden',
+    borderWidth: 3,
+    borderColor: colors.white,
     backgroundColor: colors.surface,
+  },
+  thumbActive: { width: THUMB + 18, height: THUMB + 18, borderColor: colors.accent },
+  where: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  title: { fontFamily: fonts.display.bold, fontSize: 30, lineHeight: 35, color: colors.text },
+  byline: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },
+  ideaBadge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primarySoft,
+  },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  tag: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 6,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.borderInput,
+  },
+  heading: { paddingTop: spacing.sm, fontFamily: fonts.display.bold },
+  body: { fontSize: 15, lineHeight: 23 },
+  with: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingTop: spacing.xs },
+  report: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    alignSelf: 'flex-start',
+    paddingTop: spacing.md,
+  },
+  topButtons: {
+    position: 'absolute',
+    left: layout.screenPadding,
+    right: layout.screenPadding,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  topRight: { flexDirection: 'row', gap: spacing.xs },
+  bar: {
+    position: 'absolute',
+    left: spacing.sm,
+    right: spacing.sm,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: 28,
+    backgroundColor: colors.surface,
+  },
+  cta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    height: 52,
+    paddingLeft: spacing.lg,
+    paddingRight: 6,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
+  },
+  ctaArrow: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.pill,
+    backgroundColor: colors.white,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  photo: {
-    width: '100%',
-    aspectRatio: 4 / 5,
-    borderRadius: radii.card,
-    backgroundColor: colors.surface,
-  },
-  ideaBadge: {
-    position: 'absolute',
-    top: spacing.sm,
-    left: spacing.sm,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: radii.pill,
-    backgroundColor: colors.white,
-  },
-  actions: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: -spacing.sm,
-    marginHorizontal: -8,
-  },
-  flex: { flex: 1 },
-  doThis: { backgroundColor: colors.surface, borderColor: colors.surface, gap: spacing.xs },
-  comments: { gap: spacing.sm },
 });

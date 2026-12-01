@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, radii, shadows, spacing } from '@/theme';
 
 import { Button } from './Button';
 import { Plus, type LucideIcon } from './icons';
-import { useTabBarBottom } from './TabBar';
 import { Tappable } from './Tappable';
 
 type Props = {
@@ -14,11 +14,11 @@ type Props = {
   accessibilityHint?: string;
   /** Round icon-only button; the label is still read out by screen readers. */
   round?: boolean;
-  /** Set false on pushed screens without the tab bar. */
+  /** Set false on pushed screens (no tab bar below, so it clears the home indicator). */
   aboveTabBar?: boolean;
 };
 
-/** Garnet floating action button, just above the tab bar on the right. */
+/** Navy floating action button, bottom-right above the docked tab bar. */
 export function Fab({
   label,
   onPress,
@@ -27,10 +27,8 @@ export function Fab({
   round = false,
   aboveTabBar = true,
 }: Props) {
-  const tabBottom = useTabBarBottom();
-  const bottom = aboveTabBar
-    ? tabBottom + layout.tabBarHeight + spacing.md
-    : tabBottom + spacing.sm;
+  const insets = useSafeAreaInsets();
+  const bottom = aboveTabBar ? spacing.lg : insets.bottom + spacing.sm;
   return (
     <View pointerEvents="box-none" style={[styles.wrap, { bottom }]}>
       {round ? (
@@ -41,7 +39,7 @@ export function Fab({
           accessibilityHint={accessibilityHint}
           style={[styles.round, shadows.float]}
         >
-          <Icon size={26} color={colors.text} strokeWidth={2.2} />
+          <Icon size={26} color={colors.white} strokeWidth={2.2} />
         </Tappable>
       ) : (
         <Button

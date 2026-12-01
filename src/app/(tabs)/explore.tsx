@@ -1,152 +1,89 @@
 import { Image } from 'expo-image';
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { useMemo } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import {
   AppText,
-  Chip,
   EmptyState,
   ProfileButton,
   Screen,
   ScreenHeader,
   SearchBar,
+  Sparkle,
   Tappable,
 } from '@/components/ui';
-import { Plus } from '@/components/ui/icons';
-import type { Category } from '@/data/seed/types';
 import { buildFeed, type FeedPost } from '@/features/explore/feed';
 import { useMemories } from '@/features/memories/MemoriesContext';
-import { usePrefs } from '@/features/onboarding/PrefsContext';
-import { colors, layout, radii, spacing } from '@/theme';
+import { colors, layout, radii } from '@/theme';
 
-const FILTERS: { label: string; category?: Category; nearby?: boolean }[] = [
-  { label: 'For you' },
-  { label: 'Nearby', nearby: true },
-  { label: 'Food', category: 'food' },
-  { label: 'Move', category: 'move' },
-  { label: 'Nights out', category: 'nights' },
-  { label: 'Creative', category: 'creative' },
-];
+const GAP = 3;
 
-const GAP = 4;
-
+/** Instagram-Explore-style grid. Tiles carry only the @handle; ideas get a small sparkle mark. */
 export default function ExploreScreen() {
-  const [filter, setFilter] = useState(FILTERS[0]!);
   const { memories } = useMemories();
-  const { prefs } = usePrefs();
   const { width } = useWindowDimensions();
   const cell = (width - layout.screenPadding * 2 - GAP * 2) / 3;
-
   const feed = useMemo(() => buildFeed(memories), [memories]);
-  const posts = filter.category ? feed.filter((p) => p.category === filter.category) : feed;
 
   return (
     <Screen header={<ScreenHeader title="Explore" right={<ProfileButton />} />}>
-      <SearchBar placeholder="Search people and ideas" onPress={() => router.push('/search')} />
-
-      <View style={styles.stories}>
-        <Tappable
-          onPress={() => router.push('/memories/new')}
-          accessibilityLabel="Share a memory"
-          style={styles.story}
-        >
-          <View style={[styles.storyRing, styles.shareRing]}>
-            <Plus size={24} color={colors.primaryInk} strokeWidth={2} />
-          </View>
-          <AppText variant="meta">Share</AppText>
-        </Tappable>
-        <AppText variant="small" color="textSecondary" style={styles.storiesHint}>
-          Follow people to see their latest little adventures here.
-        </AppText>
-      </View>
-
-      <ScrollView
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        style={styles.chipScroll}
-        contentContainerStyle={styles.chips}
-      >
-        {FILTERS.map((f) => (
-          <Chip
-            key={f.label}
-            label={f.label}
-            selected={filter.label === f.label}
-            onPress={() => setFilter(f)}
-          />
-        ))}
-      </ScrollView>
-
-      {filter.nearby ? (
-        prefs.area ? (
-          <EmptyState
-            title={`Nothing near ${prefs.area} yet`}
-            body="As people share memories close to you, they’ll pop up here."
-          />
-        ) : (
-          <EmptyState
-            title="Where’s home base?"
-            body="Pick your area to see what’s happening near you. No location tracking, ever."
-            actionLabel="Choose my area"
-            onAction={() => router.push('/settings')}
-          />
-        )
-      ) : posts.length === 0 ? (
-        <EmptyState
-          title="Nothing here yet"
-          body="Try another filter — or be the first to share."
-        />
+      <SearchBar placeholder="Search ideas and people" onPress={() => router.push('/search')} />
+      {feed.length === 0 ? (
+        <EmptyState title="Nothing here yet" body="Be the first to share a little adventure." />
       ) : (
-        <Grid posts={posts} cell={cell} />
+        <Grid posts={feed} cell={cell} />
       )}
     </Screen>
   );
 }
 
-/** Instagram-Explore-style grid: one 2×2 featured tile, then rows of three. */
+/** Rows of three, with a tall 2×2 feature tile every few rows (alternating sides). */
 function Grid({ posts, cell }: { posts: FeedPost[]; cell: number }) {
-  const [featured, a, b, ...rest] = posts;
-  const rows: FeedPost[][] = [];
-  for (let i = 0; i < rest.length; i += 3) rows.push(rest.slice(i, i + 3));
+  const blocks: FeedPost[][] = [];
+  for (let i = 0; i < posts.length; i += 3) blocks.push(posts.slice(i, i + 3));
   const big = cell * 2 + GAP;
 
   return (
     <View style={styles.grid}>
-      {featured && (
-        <View style={styles.row}>
-          <Tile post={featured} w={big} h={big} featured />
+      {blocks.map((block, b) => {
+        const feature = b % 3 === 0 && block.length === 3;
+        if (!feature) {
+          return (
+            <View key={b} style={styles.row}>
+              {block.map((p) => (
+                <Tile key={p.id} post={p} w={cell} h={cell * 1.25} />
+              ))}
+            </View>
+          );
+        }
+        const [a, x, y] = block as [FeedPost, FeedPost, FeedPost];
+        const left = b % 2 === 0;
+        const bigTile = <Tile post={a} w={big} h={cell * 2.5 + GAP} />;
+        const column = (
           <View style={styles.col}>
-            {a && <Tile post={a} w={cell} h={cell} />}
-            {b && <Tile post={b} w={cell} h={cell} />}
+            <Tile post={x} w={cell} h={cell * 1.25} />
+            <Tile post={y} w={cell} h={cell * 1.25} />
           </View>
-        </View>
-      )}
-      {rows.map((r) => (
-        <View key={r[0]!.id} style={styles.row}>
-          {r.map((p) => (
-            <Tile key={p.id} post={p} w={cell} h={cell} />
-          ))}
-        </View>
-      ))}
+        );
+        return (
+          <View key={b} style={styles.row}>
+            {left ? bigTile : column}
+            {left ? column : bigTile}
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-function Tile({
-  post,
-  w,
-  h,
-  featured = false,
-}: {
-  post: FeedPost;
-  w: number;
-  h: number;
-  featured?: boolean;
-}) {
+function Tile({ post, w, h }: { post: FeedPost; w: number; h: number }) {
+  const idea = post.kind === 'idea';
   return (
     <Tappable
       onPress={() => router.push(`/post/${post.id}`)}
-      accessibilityLabel={`${post.label}${post.kind === 'idea' ? ', idea from Little Places' : ', your post'}`}
+      accessibilityLabel={`${post.label}, by @${post.handle}${idea ? ', an idea from Little Places' : ''}`}
       style={[styles.tile, { width: w, height: h }]}
     >
       {post.image ? (
@@ -157,69 +94,31 @@ function Tile({
           transition={150}
         />
       ) : null}
-      <View style={styles.tileShade} />
-      {post.kind === 'idea' && (
-        <View style={styles.ideaBadge}>
-          <AppText variant="label" color="deep" style={styles.badgeText}>
-            Idea
-          </AppText>
-        </View>
-      )}
-      <AppText
-        variant={featured ? 'cardTitle' : 'label'}
-        color="white"
-        numberOfLines={2}
-        style={styles.tileLabel}
-      >
-        {post.label}
-      </AppText>
-      {featured && (
-        <AppText variant="meta" color="white" style={styles.tileHandle}>
+      <LinearGradient colors={['rgba(13,22,36,0)', 'rgba(13,22,36,0.55)']} style={styles.fade} />
+      <View style={styles.handle}>
+        <AppText variant="label" color="white" numberOfLines={1} style={styles.handleText}>
           @{post.handle}
         </AppText>
-      )}
+        {idea && <Sparkle size={10} color="sparkleGold" />}
+      </View>
     </Tappable>
   );
 }
 
 const styles = StyleSheet.create({
-  stories: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  story: { alignItems: 'center', gap: 4 },
-  storyRing: {
-    width: 62,
-    height: 62,
-    borderRadius: radii.pill,
-    borderWidth: 2,
-    borderColor: colors.primaryInk,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  shareRing: { borderStyle: 'dashed', backgroundColor: colors.surface },
-  storiesHint: { flex: 1 },
-  chipScroll: { marginHorizontal: -layout.screenPadding },
-  chips: { gap: spacing.xs, paddingHorizontal: layout.screenPadding },
-  grid: { gap: GAP },
+  grid: { gap: GAP, marginHorizontal: 0 },
   row: { flexDirection: 'row', gap: GAP },
   col: { gap: GAP },
   tile: { borderRadius: radii.sm, overflow: 'hidden', backgroundColor: colors.surface },
-  tileShade: {
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%' },
+  handle: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: '55%',
-    backgroundColor: 'rgba(21,32,43,0.28)',
+    left: 8,
+    right: 8,
+    bottom: 7,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
-  ideaBadge: {
-    position: 'absolute',
-    top: 6,
-    left: 6,
-    paddingHorizontal: 7,
-    paddingVertical: 2,
-    borderRadius: radii.pill,
-    backgroundColor: colors.white,
-  },
-  badgeText: { fontSize: 12 },
-  tileLabel: { position: 'absolute', left: 8, right: 8, bottom: 8 },
-  tileHandle: { position: 'absolute', left: 8, top: 34 },
+  handleText: { flexShrink: 1 },
 });
