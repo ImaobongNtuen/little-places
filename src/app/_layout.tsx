@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { MyListProvider } from '@/features/my-list/MyListContext';
 import { colors, fontAssets } from '@/theme';
 
 // Keep the splash up until our fonts are ready (must be called at module scope).
@@ -21,18 +22,21 @@ export default function RootLayout() {
 
   return (
     <SafeAreaProvider>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.mist },
-        }}
-      >
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="journal" />
-        <Stack.Screen name="sticker-sheet" />
-      </Stack>
+      <MyListProvider>
+        <StatusBar style="dark" />
+        <Stack
+          screenOptions={{
+            headerShown: false,
+            contentStyle: { backgroundColor: colors.bg },
+          }}
+        >
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="my-list" />
+          <Stack.Screen name="journal" />
+          <Stack.Screen name="soon" />
+        </Stack>
+      </MyListProvider>
     </SafeAreaProvider>
   );
 }

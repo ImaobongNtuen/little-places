@@ -3,7 +3,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { borders, colors, fonts, layout, radii, spacing, stickerShadow } from '@/theme';
+import { colors, layout, radii, shadows, spacing } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -18,12 +18,15 @@ export function useTabBarClearance() {
   return useTabBarBottom() + layout.tabBarHeight + spacing.xl;
 }
 
-/** Floating sticker tab bar. Active tab = sky pill with ink border. */
+/**
+ * Floating tab bar. Active: tinted garnet icon, bold garnet label, short underline.
+ * Inactive: outline icon, dark label.
+ */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const bottom = useTabBarBottom();
 
   return (
-    <View style={[styles.bar, stickerShadow('md'), { bottom }]} accessibilityRole="tablist">
+    <View style={[styles.bar, shadows.float, { bottom }]} accessibilityRole="tablist">
       {state.routes.map((route, index) => {
         const descriptor = descriptors[route.key];
         if (!descriptor) return null;
@@ -56,17 +59,19 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
             }
             style={styles.item}
           >
-            <View style={[styles.pill, focused && styles.pillActive]}>
-              {options.tabBarIcon?.({ focused, color: colors.ink, size: 22 })}
-              <AppText
-                variant="small"
-                color={focused ? 'ink' : 'stone'}
-                style={focused && styles.labelActive}
-                numberOfLines={1}
-              >
-                {label}
-              </AppText>
-            </View>
+            {options.tabBarIcon?.({
+              focused,
+              color: focused ? colors.garnet : colors.text,
+              size: 24,
+            })}
+            <AppText
+              variant={focused ? 'label' : 'meta'}
+              color={focused ? 'garnet' : 'text'}
+              numberOfLines={1}
+            >
+              {label}
+            </AppText>
+            <View style={[styles.underline, focused && styles.underlineActive]} />
           </Pressable>
         );
       })}
@@ -82,32 +87,20 @@ const styles = StyleSheet.create({
     height: layout.tabBarHeight,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: spacing.xs - 2,
+    paddingHorizontal: spacing.xxs + 2,
     backgroundColor: colors.white,
-    borderWidth: borders.width,
-    borderColor: borders.color,
-    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.tabBar,
   },
   item: {
     flex: 1,
     height: '100%',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  pill: {
     alignItems: 'center',
     justifyContent: 'center',
-    minWidth: 68,
-    height: 54,
-    paddingHorizontal: spacing.xs,
-    borderRadius: radii.sm,
-    borderWidth: borders.width,
-    borderColor: 'transparent',
-    gap: 2,
+    gap: 3,
+    paddingTop: 4,
   },
-  pillActive: {
-    backgroundColor: colors.sky,
-    borderColor: borders.color,
-  },
-  labelActive: { fontFamily: fonts.body.bold },
+  underline: { width: 16, height: 3, borderRadius: radii.pill },
+  underlineActive: { backgroundColor: colors.garnet },
 });

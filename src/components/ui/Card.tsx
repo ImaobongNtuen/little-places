@@ -1,24 +1,20 @@
 import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { borders, colors, radii, spacing, stickerShadow, type ShadowSize } from '@/theme';
-
-type Tone = 'white' | 'sky' | 'cloud' | 'blush';
+import { colors, radii, shadows, spacing } from '@/theme';
 
 type Props = ViewProps & {
-  tone?: Tone;
-  shadow?: ShadowSize | 'none';
+  tone?: 'white' | 'lilac';
   padded?: boolean;
 };
 
-/** Static sticker surface. For tappable cards, wrap content in StickerPressable instead. */
-export function Card({ tone = 'white', shadow = 'md', padded = true, style, ...rest }: Props) {
+/** White card with a hairline border and soft shadow; 'lilac' for highlight/challenge cards. */
+export function Card({ tone = 'white', padded = true, style, ...rest }: Props) {
   return (
     <View
       style={[
         styles.card,
-        { backgroundColor: colors[tone] },
+        tone === 'lilac' ? styles.lilac : shadows.card,
         padded && styles.padded,
-        shadow !== 'none' && stickerShadow(shadow),
         style,
       ]}
       {...rest}
@@ -28,9 +24,11 @@ export function Card({ tone = 'white', shadow = 'md', padded = true, style, ...r
 
 const styles = StyleSheet.create({
   card: {
-    borderWidth: borders.width,
-    borderColor: borders.color,
-    borderRadius: radii.lg,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: radii.card,
   },
-  padded: { padding: spacing.lg },
+  lilac: { backgroundColor: colors.lilac, borderColor: colors.lilacBorder },
+  padded: { padding: spacing.md - 2 },
 });

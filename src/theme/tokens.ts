@@ -1,14 +1,24 @@
-// "Sticker Sky" design tokens. Screens and components read from here; never hard-code values.
+// "Little Places · warm & clean" design tokens (mirrors the tokens in the Paper file "LP").
+// Screens and components read from here; never hard-code values or add new colours.
 
 export const colors = {
-  sky: '#BDE0FF', // primary: hero cards, active tab, selected chips, main CTAs
-  cloud: '#DDEEFF', // secondary surfaces, soft circles
-  mist: '#F1F8FF', // app background
-  white: '#FFFFFF', // cards
-  garnet: '#51000E', // accent only: hearts, badges, sparkles, FABs, small labels
-  blush: '#F7E1E5', // soft accent surface (food, memories)
-  ink: '#1B1416', // primary text, outlines, dark buttons
-  stone: '#5E5557', // secondary text
+  bg: '#FFFFFF', // every screen
+  garnet: '#852842', // primary buttons, active tab, links, tile icons, selected chips
+  garnetDeep: '#5D0C20', // logo + wordmark, headings on tinted cards
+  garnetCard: '#8E3A44', // primary collection cards
+  peach: '#F9E9E0', // quick-action tiles
+  lilac: '#ECE1E8', // challenge / highlight cards
+  lilacBorder: '#E2D2DC',
+  blush: '#EBCEC2', // secondary collection cards, soft fills
+  text: '#1E0A0E', // primary text
+  textSecondary: '#543F43', // subtitles, metadata
+  border: '#F2E8E4', // card borders
+  borderInput: '#E6D8D2', // inputs, search
+  dotInactive: '#E9C9C4', // carousel dots
+  sparkleRed: '#BA0B13', // decorative only
+  sparkleGold: '#FFBA42', // decorative only
+  notify: '#C50004', // notification dot
+  white: '#FFFFFF',
 } as const;
 
 export type ColorName = keyof typeof colors;
@@ -21,46 +31,26 @@ export const spacing = {
   lg: 20,
   xl: 24,
   xxl: 32,
-  xxxl: 48,
 } as const;
 
 export const radii = {
-  sm: 18,
-  md: 22,
-  lg: 26,
-  xl: 30,
+  sm: 10,
+  card: 14,
+  tabBar: 22,
   pill: 999,
 } as const;
 
-export const borders = {
-  width: 2,
-  color: colors.ink,
+/** Soft garnet-tinted shadow used by cards and tiles. */
+export const shadows = {
+  card: { boxShadow: '0px 2px 8px 0px rgba(93, 12, 32, 0.08)' },
+  tile: { boxShadow: '0px 2px 8px 0px rgba(93, 12, 32, 0.06)' },
+  float: { boxShadow: '0px 6px 20px 0px rgba(93, 12, 32, 0.12)' },
 } as const;
-
-/** Hard, blur-free ink shadow offsets (px). */
-export const shadowOffsets = {
-  sm: 3,
-  md: 4,
-  lg: 5,
-} as const;
-
-export type ShadowSize = keyof typeof shadowOffsets;
-
-/** Static sticker shadow for non-pressable elements (cards, labels). */
-export function stickerShadow(size: ShadowSize = 'md') {
-  const o = shadowOffsets[size];
-  return { boxShadow: `${o}px ${o}px 0px 0px ${colors.ink}` } as const;
-}
 
 export const layout = {
   screenPadding: 20,
   minTouch: 44,
-  tabBarHeight: 68,
-  tabBarInset: 12,
-};
-
-export const motion = {
-  pressDepth: 2, // px the face moves toward its shadow on press
-  pressSpring: { damping: 18, stiffness: 420, mass: 0.6 },
-  popSpring: { damping: 9, stiffness: 260, mass: 0.7 },
+  tabBarHeight: 70,
+  tabBarInset: 14,
+  iconStroke: 1.7,
 } as const;

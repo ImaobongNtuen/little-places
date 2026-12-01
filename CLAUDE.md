@@ -2,157 +2,152 @@
 
 > "A little more life, outside the usual."
 
-A playful mobile app that helps people in **Lagos** find fun things to do, plan small
-outings, and keep (and optionally share) memories of what they did. There's a public,
-opt-in social layer: completed memories can be shared to an Instagram-Explore-style feed.
+A mobile app that helps people in **Lagos** find fun, achievable things to do, save them, plan small
+outings, and keep (and optionally share) memories. Completed memories can be shared to a public,
+Instagram-Explore-style feed. That's opt-in, per memory.
 
-The original blueprint is `docs/blueprint.md`. **Where it conflicts with this file, this file wins.**
+Background is in `docs/blueprint.md`. The approved Home design is `docs/design/home.png`: match it
+closely, and give every other screen the same visual language. **Where the blueprint differs, this file wins.**
 
-## Tabs (floating bottom bar, 4 tabs)
+## Navigation
 
-| Tab          | Purpose                                                                                 | Top-right slot |
-| ------------ | --------------------------------------------------------------------------------------- | -------------- |
-| **Home**     | Greeting, On a Whim hero, mood chips, "People are out there", "Your stash", "Coming up" | Profile        |
-| **Explore**  | Public feed of shared memories: search, stories row, filter chips, 3-col grid           | Profile        |
-| **Plan**     | Week strip, plans with timelines of stops, Someday plans, "New plan" FAB                | Profile        |
-| **Memories** | Count sticker, All / Public / Just me filter, memory cards, "Log a memory" FAB          | **Journal**    |
+Floating bottom tabs (4): **Home · Explore · Plan · Memories**. **My List lives inside Profile** (not a tab).
+Active tab: tinted garnet icon, bold garnet label, short garnet underline. Inactive: outline icon, dark label.
 
-Pushed (non-tab) screens: Activity detail, On a Whim, Post detail, Saved ("Your stash"),
-Journal, Profile + settings, Onboarding.
+| Screen        | Header left                          | Header right                               |
+| ------------- | ------------------------------------ | ------------------------------------------ |
+| Home          | logo (pin + globe) + "Little Places" | bell (red dot when unread) + profile photo |
+| Explore, Plan | Fraunces page title                  | profile photo                              |
+| Memories      | Fraunces page title                  | **Journal** button                         |
+
+Pushed screens: Profile (→ My List, settings), Activity detail, On a Whim, Post detail, Journal,
+Onboarding, "See all" lists. `/soon` is a temporary stand-in for screens not built yet.
+
+**Logo:** a garnet-deep map pin whose head is a globe (peach lines), with a gold sparkle (`LogoMark`).
+Source of truth for branding + Home is the Paper file **"LP"** (brand board, splash, Home artboards).
 
 ## Stack
 
 - **Expo SDK 58** (React Native 0.88, React 19.3), TypeScript strict, **Expo Router** (routes in `src/app/`).
-  Expo changes every SDK: check `AGENTS.md` and the versioned docs before using any Expo API from memory.
-  Add packages with `npx expo install <pkg>`, never plain `npm install`.
+  Expo changes every SDK: check `AGENTS.md` and the versioned docs before using an Expo API from memory.
+  Add packages with `npx expo install <pkg>`.
 - **Supabase**: Postgres, Auth (email magic link + Google), Storage (photos), **RLS on every table**
-- **TanStack Query** for all server data. Local UI state stays in `useState` / small contexts. No Redux.
-- Fonts (`@expo-google-fonts`): **Fredoka** 500/600/700 for headings, **Plus Jakarta Sans** 400/500/600/700 for body
-- Icons: `lucide-react-native` (stroke icons), **always imported via `@/components/ui/icons`** (one file
-  per icon; the barrel import adds every icon to the bundle and ESLint blocks it). **No emoji as UI icons.**
-- Animation: `react-native-reanimated` 4 (+ `react-native-worklets`). Gate motion on `useReduceMotion()` from
-  `src/lib/motion.ts` (it updates live, unlike Reanimated's `useReducedMotion`).
-- Runs in **Expo Go** until M9. Anything needing native code outside Expo Go (e.g. Google sign-in) waits
-  for the development build.
-- Images: `expo-image` for display (blur placeholders, lazy loading), `expo-image-picker`
-  (ask for permission only when the user taps "add photo"), `expo-image-manipulator` to compress before upload
+- **TanStack Query** for server data. Local UI state stays in `useState` or small contexts.
+- Fonts (`@expo-google-fonts`): **Fraunces** 600/700, **Nunito** 500–800
+- Icons: `lucide-react-native`, stroke 1.6–1.8, **imported only via `@/components/ui/icons`** (one file per
+  icon; ESLint blocks the barrel import, which bundles every icon).
+- `react-native-reanimated` for small animations (gate them on `useReduceMotion()` from `src/lib/motion.ts`).
+  `expo-image` for photos. `expo-image-picker` only when the user taps "add photo"; compress before upload.
+- Runs in **Expo Go** until the development build (needed for Google sign-in).
 
-## Design system: "Sticker Sky"
+## Design system: "warm & clean"
 
-Playful, like a sheet of stickers you can tap, but with calm, clear UX.
-All tokens live in `src/theme/`. **Never hard-code colours, radii or font names in screens.**
+Bright, clean, white. Standard iOS/Android patterns. Photos and content do the talking; colour is sparing.
+Tokens live in `src/theme/`. **Never hard-code colours, sizes or font names. Never add new colours.**
 
 ```ts
-colors = {
-  sky: '#BDE0FF', // primary: hero cards, active tab, selected chips, main CTAs
-  cloud: '#DDEEFF', // secondary surfaces, soft circles
-  mist: '#F1F8FF', // app background
-  white: '#FFFFFF', // cards
-  garnet: '#51000E', // ACCENT ONLY: hearts, badges, sparkles, FABs, small labels
-  blush: '#F7E1E5', // soft accent surface (food, memories)
-  ink: '#1B1416', // primary text, outlines, dark buttons
-  stone: '#5E5557', // secondary text
-};
+bg: '#FFFFFF'          // every screen
+garnet: '#852842'      // primary buttons, active tab, links ("See all →"), tile icons, selected chips
+garnetDeep: '#5D0C20'  // logo pin + wordmark, headings on tinted cards
+peach: '#F9E9E0'       // quick-action tiles
+lilac: '#ECE1E8'       // challenge / highlight cards (border lilacBorder '#E2D2DC')
+blush: '#EBCEC2'       // secondary collection cards, soft fills
+garnetCard: '#8E3A44'  // primary collection cards (white serif text)
+text: '#1E0A0E'        // primary text
+textSecondary: '#543F43'
+border: '#F2E8E4'      // card borders;  borderInput: '#E6D8D2'
+sparkleRed: '#BA0B13', sparkleGold: '#FFBA42'   // decorative only
+notify: '#C50004'      // notification dot
+dotInactive: '#E9C9C4' // carousel dots
 ```
 
-- **Sticker style:** cards, buttons and chips have a 2px solid ink border. Key elements also get a
-  hard offset shadow (3–5px, ink, no blur). Radius 18–30; pills are fully rounded.
-- **Tilted labels** (rotate −3° to 4°) for tags like "ON A WHIM", "TA-DA!".
-- **Decoration:** garnet 4-point sparkles; soft cloud circles behind hero cards.
-- **Tab bar:** floats; white, 2px ink border, offset shadow, radius 26, inset 12px from the edges.
-  The active tab is a sky pill with an ink border.
-- **Touch targets** are at least 44px. **Text contrast** is at least 4.5:1 (ink or stone text on light surfaces only).
-- **Micro-interactions:** on press, the shadow shrinks and the element shifts 2px (like pressing a sticker).
-  A like makes the heart pop. The On a Whim result card lands with a small spring and a slight tilt.
-- **Voice:** cheeky, warm, short. "Bored? Let fate pick for you." / "Nah, spin again." / "Look at you go!"
-  Never guilt-trip. Never use productivity language (no "goals", "streaks you broke", "be more productive").
+**One garnet primary action per card/area.**
 
-Shared components (`src/components/ui/`, import from `@/components/ui`): `AppText` (all text),
-`StickerPressable` (base for anything tappable: hard shadow + press shift), `Button`, `Chip`, `Card`,
-`StickerLabel`, `Sparkle`, `CloudCircle`, `Fab`, `ProfileButton`, `JournalButton`, `BackButton`, `Logo`,
-`Screen` + `ScreenHeader`, `TabBar`, `EmptyState`, `ErrorState`, `LoadingState`.
-Build screens out of these. Add to them instead of making one-off copies. Static shadows use
-`stickerShadow()` (CSS `boxShadow`); pressables use a separate ink shadow layer so the press only animates transforms.
-`/sticker-sheet` (dev only, via Profile) shows every component for checking on a phone.
+Type. **Fraunces 700:** page titles, section headings, the wordmark, collection names. **Nunito:** everything else
+(card titles 800, tags 600, buttons 800). Sizes: page title 28, section heading 20, card title 15, body 14,
+metadata/tags 12 (**never below 12**), buttons 13–14.
+
+Shape and depth:
+
+- **Card:** white, 1px `border`, radius 14, shadow `0 2px 8px rgba(93,12,32,0.08)`. Photos have rounded top corners, cover fit.
+- **Tile:** radius 14, peach fill, soft shadow.
+- **Buttons and search:** full pills. Primary = garnet + white text. Secondary = white (e.g. round icon buttons).
+- **Touch targets ≥ 44pt**, even when the visual is smaller (use `hitSlop`).
+- **Signature details:** small red + gold 4-point sparkles by the page title. Section header = `[icon] Fraunces heading … See all →`
+  (garnet). Bookmark = white circle on the top-right of photo cards. Carousel dots: active = garnet pill,
+  inactive = `dotInactive`. Floating tab bar: white, radius 22, 1px border, soft shadow, inset 14px.
+
+Components (`src/components/ui/`, import from `@/components/ui`): `AppText`, `Tappable`, `Button`, `IconButton`, `Chip`, `Card`, `Logo`/`LogoMark`,
+`PhotoCard`, `Tile`, `SectionHeader`, `SearchBar`, `TabBar`, `Avatar`, `Sparkle`, `CarouselDots`, `Fab`, `Screen`,
+`ScreenHeader`, `EmptyState`, `ErrorState`, `Skeleton`. Build screens from these; extend them rather than copy.
+
+## Product rules for screens
+
+- Ticking things off is **per activity only**. **No life list, scores, streaks, counters or progress tracking anywhere.**
+- Every list/screen has **loading (skeletons), empty (friendly copy) and error** states.
+- Guests can browse everything. The app asks them to sign up only when they save, plan, log a memory,
+  like, comment or post.
+- **On a Whim (no AI in v1):** filter published activities by time, budget (Flexible = any; else ≤ chosen:
+  Free < Low < Moderate), setting (Either = all) and mood. If none match, drop mood and say so. If still
+  none, show the no-match state. "Try another" cycles without repeats.
+- An Explore **post** is a `memory` with `visibility = 'public'`.
 
 ## Folder structure
 
 ```
 src/
-  app/                    Expo Router routes (thin: compose features, no data logic)
-    _layout.tsx           fonts + splash, providers (QueryClient, Auth), root stack
-    (tabs)/_layout.tsx    Tabs with the custom floating TabBar
-    (tabs)/index.tsx      Home
-    (tabs)/explore.tsx  (tabs)/plan.tsx  (tabs)/memories.tsx
-    profile.tsx  journal.tsx  sticker-sheet.tsx (dev)
-    activity/[id].tsx  post/[id].tsx  whim.tsx  saved/  onboarding/   (later milestones)
-  theme/                  tokens (colors, type, spacing, radii, shadows, motion)
-  components/ui/          Sticker Sky primitives
-  features/<feature>/     components, hooks (useX queries/mutations), api.ts, types.ts
-  lib/                    supabase client, query client, auth context, image utils
-  data/seed/              local seed activities (general activities, no real venues)
-supabase/
-  migrations/             SQL schema + RLS policies (one file per change, never edit applied ones)
-  seed.sql                activities + @littleplaces idea posts
-docs/                     blueprint and decision notes
+  app/                  Expo Router routes (thin: compose features, no data logic)
+    _layout.tsx         fonts + splash, providers, root stack
+    (tabs)/             _layout (custom TabBar), index (Home), explore, plan, memories
+    profile  my-list  journal  soon  (pushed screens)
+    activity/[id]  post/[id]  whim  journal  profile  onboarding/  ...
+  theme/                tokens (colors, type, spacing, radii, shadows)
+  components/ui/        design-system components (+ icons.ts)
+  features/<feature>/   components, hooks (queries/mutations), api.ts, types.ts
+  lib/                  supabase client, query client, auth, motion, image utils
+  data/seed/            local seed data (general activities, challenges, collections)
+supabase/migrations/    SQL schema + RLS (one file per change; never edit an applied one)
+supabase/seed.sql       activities, challenges, editorial collections, @littleplaces idea posts
+docs/                   blueprint.md, design/
 ```
 
 ## Data model (Supabase): summary
 
-`profiles`, `activities`, `places` (no v1 UI), `collections`, `collection_items`, `plans`, `plan_items`,
-`memories`, `memory_photos`, `journal_entries`, `likes`, `comments`, `follows`, `reports`, `blocks`.
-
-- A **post** in Explore is a `memory` with `visibility = 'public'`.
-- The "N people did this this week" count comes from completed memories in the last 7 days. Hide it when the count is 0.
-- RLS: owners read and write their own rows. Public memories (and their photos, likes and comments) can be read
-  by everyone **except blocked users**. `journal_entries` are owner-only, always.
-
-## Feature logic
-
-**On a Whim (no AI in v1):** it filters published activities by
-`time_bucket`, `budget` (Flexible = any; otherwise activity budget ≤ chosen, where Free < Low < Moderate),
-`setting` (Either = all) and `mood`. If nothing matches, it drops mood and shows "we fudged the vibe a bit".
-If there's still nothing, it shows the no-match state. "Spin again" cycles through the matches without repeats.
-
-**Explore feed:** "For you" shows public memories, newest first, lightly mixed by the user's interests and moods.
-"Nearby" filters by area, if the user set one. The chips filter by category. Pages hold 24 posts (infinite scroll).
-On a cold start or an empty feed, it shows curated **idea posts from @littleplaces**, always marked with
-an **"Idea" badge**. They must never pass as posts from real people.
-
-**Auth:** users browse as a guest first. The app asks them to sign up only when they save, plan, log a memory,
-like, comment or post.
+`profiles`, `activities`, `places`, `challenges`, `user_challenges`, `list_items` (My List), `collections`
+(`user_id` null = editorial), `collection_items`, `plans`, `plan_items`, `memories`, `memory_photos`,
+`journal_entries`, `likes`, `comments`, `follows`, `reports`, `blocks`.
+RLS: owners read and write their own rows. Public memories (and their photos, likes and comments) can be read by everyone
+except blocked users. `journal_entries` are owner-only, always.
 
 ## Non-negotiable rules
 
-1. **Never invent real venues, prices, opening hours or availability.** Seed data holds general activities only.
-   "Good to know" reminds users to check details themselves.
-2. **Memories and collections are private by default.** Sharing is an explicit, per-memory switch that can be
-   undone at any time. Un-sharing removes the memory from Explore.
-3. **The journal is never public.** No code path or RLS policy may expose `journal_entries` to anyone but the owner.
-4. **Location is optional and never continuous.** Picking an area by hand always works. No forced GPS.
-5. **Every list or screen has loading, empty (playful copy) and error states.**
-6. **Users can report** posts, comments and profiles, and **block** users, from the first version of social.
-7. **Users can delete their account and all their data** (rows + storage objects).
-8. **RLS on every table.** Never use the service-role key in the app.
-9. **Keep it light:** small bundle, compressed images, lazy loading. Test on a mid-range Android phone.
-   Notifications are off by default.
-10. Ask for permissions (photos, location) only at the moment of use, never at launch.
+1. **Never invent real venues, prices, hours or availability.** Only show places the team has verified
+   (`verification_status = 'verified'`). Activities stay general.
+2. **Explore cold start:** curated idea posts from the official **@littleplaces** account (run, walk, dance class,
+   karaoke, dinner, brunch, picnic, game night, paint & sip, bike ride, beach day, cook-off), always labelled
+   **"Idea"**. Never pretend they come from real users.
+3. **Memories and lists are private by default.** Sharing is a per-memory switch that can be undone; un-sharing
+   removes the memory from Explore. **The journal is never public.**
+4. **Location is optional and never continuous.** Manual area selection always works.
+5. **Report and block** ship with the first social release. **Users can delete their account and all their data**
+   (rows + storage).
+6. **RLS on every table.** Never put the service-role key in the app.
+7. **Keep it light** (Lagos mobile data): compressed images, lazy loading, small bundle. Test on a mid-range Android phone.
+   Notifications off by default. Ask for permissions only at the moment of use.
 
 ## Conventions
 
-- TypeScript strict; no `any` without a comment explaining why.
-- Secrets only in `.env` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`). `.env` is gitignored.
+- TypeScript strict; no `any` without a comment saying why.
+- Secrets only in `.env` (`EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_ANON_KEY`), which is gitignored.
 - Query keys: `['feature', ...params]`, defined next to their hooks.
-- Copy strings follow the voice above. Accessibility labels go on every icon-only button.
-- Run `npm run check` (types + lint + format) and `npx expo-doctor` before each commit.
-- One commit per milestone (or logical step) with a clear message.
+- Accessibility labels on every icon-only button.
+- `npm run check` (types + lint + format) and `npx expo-doctor` before every commit. One commit per milestone or logical step.
 
 ## Commands
 
 ```bash
-npm install                 # install deps
-npx expo start              # dev server → scan the QR code with Expo Go
-npx expo start --tunnel     # if the phone and PC are on different networks
+npx expo start              # dev server → open in Expo Go (signed in as the project's Expo account)
+npx expo start --tunnel     # if the phone can't reach the PC over Wi-Fi
 npm run check               # type-check + lint + prettier check
 npm run format              # auto-format everything
 ```

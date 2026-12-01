@@ -1,10 +1,10 @@
 import { StyleSheet, View } from 'react-native';
 
-import { layout, spacing } from '@/theme';
+import { layout, shadows, spacing } from '@/theme';
 
 import { Button } from './Button';
-import { useTabBarBottom } from './TabBar';
 import { Plus, type LucideIcon } from './icons';
+import { useTabBarBottom } from './TabBar';
 
 type Props = {
   label: string;
@@ -13,7 +13,7 @@ type Props = {
   accessibilityHint?: string;
 };
 
-/** Garnet floating action pill, sitting just above the tab bar on the right. */
+/** Garnet floating action pill, just above the tab bar on the right. */
 export function Fab({ label, onPress, icon = Plus, accessibilityHint }: Props) {
   const tabBottom = useTabBarBottom();
   return (
@@ -24,10 +24,9 @@ export function Fab({ label, onPress, icon = Plus, accessibilityHint }: Props) {
       <Button
         label={label}
         icon={icon}
-        variant="accent"
-        shadow="lg"
         onPress={onPress}
         accessibilityHint={accessibilityHint}
+        style={shadows.float}
       />
     </View>
   );

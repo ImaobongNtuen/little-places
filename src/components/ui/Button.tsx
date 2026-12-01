@@ -1,18 +1,17 @@
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
-import { colors, layout, radii, spacing, type ColorName, type ShadowSize } from '@/theme';
+import { colors, layout, radii, spacing, type ColorName } from '@/theme';
 
 import { AppText } from './AppText';
-import { StickerPressable } from './StickerPressable';
 import type { LucideIcon } from './icons';
+import { Tappable } from './Tappable';
 
-type Variant = 'primary' | 'dark' | 'secondary' | 'accent';
+type Variant = 'primary' | 'outline' | 'secondary';
 
-const variantColors: Record<Variant, { bg: string; fg: ColorName }> = {
-  primary: { bg: colors.sky, fg: 'ink' },
-  dark: { bg: colors.ink, fg: 'white' },
-  secondary: { bg: colors.white, fg: 'ink' },
-  accent: { bg: colors.garnet, fg: 'white' },
+const variants: Record<Variant, { bg: string; border: string; fg: ColorName }> = {
+  primary: { bg: colors.garnet, border: colors.garnet, fg: 'white' },
+  outline: { bg: colors.white, border: colors.garnet, fg: 'garnet' },
+  secondary: { bg: colors.white, border: colors.border, fg: 'text' },
 };
 
 type Props = {
@@ -23,11 +22,11 @@ type Props = {
   icon?: LucideIcon;
   disabled?: boolean;
   fullWidth?: boolean;
-  shadow?: ShadowSize | 'none';
   accessibilityHint?: string;
   style?: StyleProp<ViewStyle>;
 };
 
+/** Pill button. Use one primary (garnet) button per card or area. */
 export function Button({
   label,
   onPress,
@@ -36,46 +35,52 @@ export function Button({
   icon: Icon,
   disabled,
   fullWidth,
-  shadow = 'md',
   accessibilityHint,
   style,
 }: Props) {
-  const { bg, fg } = variantColors[variant];
+  const v = variants[variant];
+  const height = size === 'md' ? layout.minTouch : 36;
   return (
-    <StickerPressable
+    <Tappable
       onPress={onPress}
       disabled={disabled}
-      shadow={shadow}
-      radius={radii.pill}
       haptic
+      visualSize={height}
       accessibilityLabel={label}
       accessibilityHint={accessibilityHint}
-      style={[fullWidth ? styles.fullWidth : styles.hug, style]}
-      faceStyle={[
-        styles.face,
-        { backgroundColor: bg, minHeight: size === 'md' ? 52 : layout.minTouch },
-        size === 'sm' && styles.faceSmall,
+      accessibilityState={{ disabled: !!disabled }}
+      style={[
+        styles.base,
+        {
+          height,
+          backgroundColor: v.bg,
+          borderColor: v.border,
+          paddingHorizontal: size === 'md' ? spacing.lg : spacing.md,
+        },
+        fullWidth ? styles.full : styles.hug,
+        disabled && styles.disabled,
+        style,
       ]}
     >
       <View style={styles.row}>
-        {Icon && <Icon size={size === 'md' ? 20 : 18} color={colors[fg]} strokeWidth={2.25} />}
-        <AppText variant="button" color={fg} style={size === 'sm' && styles.smallText}>
+        {Icon && <Icon size={size === 'md' ? 17 : 15} color={colors[v.fg]} strokeWidth={2.4} />}
+        <AppText variant={size === 'md' ? 'button' : 'link'} color={v.fg}>
           {label}
         </AppText>
       </View>
-    </StickerPressable>
+    </Tappable>
   );
 }
 
 const styles = StyleSheet.create({
-  hug: { alignSelf: 'flex-start' },
-  fullWidth: { alignSelf: 'stretch' },
-  face: {
-    justifyContent: 'center',
+  base: {
+    borderRadius: radii.pill,
+    borderWidth: 1.5,
     alignItems: 'center',
-    paddingHorizontal: spacing.xl,
+    justifyContent: 'center',
   },
-  faceSmall: { paddingHorizontal: spacing.md },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  smallText: { fontSize: 14 },
+  hug: { alignSelf: 'flex-start' },
+  full: { alignSelf: 'stretch' },
+  disabled: { opacity: 0.5 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });

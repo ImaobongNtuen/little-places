@@ -9,7 +9,7 @@ type Props = TextProps & {
 };
 
 /** All text in the app goes through this, so fonts and colours stay on-token. */
-export function AppText({ variant = 'body', color = 'ink', align, style, ...rest }: Props) {
+export function AppText({ variant = 'body', color = 'text', align, style, ...rest }: Props) {
   return (
     <Text
       style={[

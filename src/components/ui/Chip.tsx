@@ -1,44 +1,43 @@
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
-import { colors, layout, radii, spacing } from '@/theme';
+import { colors, radii, spacing } from '@/theme';
 
 import { AppText } from './AppText';
-import { StickerPressable } from './StickerPressable';
-import type { LucideIcon } from './icons';
+import { Tappable } from './Tappable';
 
 type Props = {
   label: string;
   selected?: boolean;
   onPress?: () => void;
-  icon?: LucideIcon;
 };
 
-/** Selectable pill. Selected = sky with a hard shadow; unselected = flat white. */
-export function Chip({ label, selected = false, onPress, icon: Icon }: Props) {
+/** Filter/answer chip. Selected = garnet fill. */
+export function Chip({ label, selected = false, onPress }: Props) {
   return (
-    <StickerPressable
+    <Tappable
       onPress={onPress}
-      shadow="sm"
-      radius={radii.pill}
       haptic
+      visualSize={36}
       accessibilityLabel={label}
       accessibilityState={{ selected }}
-      faceStyle={[styles.face, selected && styles.selected]}
+      style={[styles.chip, selected && styles.selected]}
     >
-      <View style={styles.row}>
-        {Icon && <Icon size={16} color={colors.ink} strokeWidth={2.25} />}
-        <AppText variant={selected ? 'bodyStrong' : 'body'}>{label}</AppText>
-      </View>
-    </StickerPressable>
+      <AppText variant={selected ? 'bodyStrong' : 'body'} color={selected ? 'white' : 'text'}>
+        {label}
+      </AppText>
+    </Tappable>
   );
 }
 
 const styles = StyleSheet.create({
-  face: {
-    minHeight: layout.minTouch,
-    paddingHorizontal: spacing.md,
+  chip: {
+    height: 36,
+    paddingHorizontal: spacing.md - 2,
+    borderRadius: radii.pill,
+    borderWidth: 1,
+    borderColor: colors.borderInput,
     justifyContent: 'center',
+    backgroundColor: colors.white,
   },
-  selected: { backgroundColor: colors.sky },
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs + 2 },
+  selected: { backgroundColor: colors.garnet, borderColor: colors.garnet },
 });

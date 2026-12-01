@@ -7,8 +7,8 @@ export default function PlanScreen() {
       overlay={<Fab label="New plan" accessibilityHint="Coming soon" />}
     >
       <EmptyState
-        title="Free as a bird"
-        body="No plans yet. When something looks fun, pop it in here and we'll keep it handy."
+        title="Nothing planned yet"
+        body="When something looks fun, pop it in a plan and we’ll keep it handy."
       />
     </Screen>
   );

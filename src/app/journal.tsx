@@ -1,20 +1,13 @@
-import {
-  AppText,
-  BackButton,
-  Card,
-  EmptyState,
-  Screen,
-  ScreenHeader,
-  StickerLabel,
-} from '@/components/ui';
-import { spacing } from '@/theme';
+import { AppText, BackButton, Card, EmptyState, Screen, ScreenHeader } from '@/components/ui';
 
 export default function JournalScreen() {
   return (
     <Screen withTabBar={false} header={<ScreenHeader left={<BackButton />} title="Journal" />}>
-      <Card tone="blush" shadow="sm">
-        <StickerLabel text="Just for you" tilt={-2} />
-        <AppText style={{ marginTop: spacing.sm }}>
+      <Card tone="lilac" style={{ gap: 4 }}>
+        <AppText variant="cardTitle" color="garnetDeep">
+          Just for you
+        </AppText>
+        <AppText color="textSecondary">
           Your journal is always private. Nobody else can ever see it.
         </AppText>
       </Card>

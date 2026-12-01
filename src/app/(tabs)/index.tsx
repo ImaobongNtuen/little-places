@@ -1,97 +1,138 @@
-import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { FlatList, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
-import { Dices } from '@/components/ui/icons';
 import {
   AppText,
-  Button,
-  Card,
-  Chip,
-  CloudCircle,
-  EmptyState,
+  BellButton,
   Logo,
   ProfileButton,
   Screen,
   ScreenHeader,
-  Sparkle,
-  StickerLabel,
+  SearchBar,
+  SectionHeader,
+  Tile,
+  TitleSparkles,
 } from '@/components/ui';
-import { spacing } from '@/theme';
+import { Calendar, Compass, Dice5, Layers, MapPin } from '@/components/ui/icons';
+import { activities } from '@/data/seed/activities';
+import { collections, placeCategories } from '@/data/seed/home';
+import { ActivityCard } from '@/features/activities/ActivityCard';
+import { ChallengeCarousel } from '@/features/home/ChallengeCarousel';
+import { CollectionCard, PlaceTile } from '@/features/home/PhotoTiles';
+import { layout, spacing } from '@/theme';
 
-// Placeholder moods; the real list arrives with the seed data in M2.
-const MOODS = ['Chill', 'Social', 'Adventurous', 'Creative', 'Romantic', 'Active'];
+const featured = activities.filter((a) => a.status === 'published').slice(0, 8);
+
+function soon(title: string) {
+  router.push({ pathname: '/soon', params: { title } });
+}
 
 export default function HomeScreen() {
-  const [mood, setMood] = useState<string | null>(null);
-  const [spun, setSpun] = useState(false);
+  const { width } = useWindowDimensions();
+  const collectionWidth = (width - layout.screenPadding * 2 - spacing.sm + 2) / 2;
 
   return (
-    <Screen header={<ScreenHeader left={<Logo />} right={<ProfileButton />} />}>
-      <View style={styles.greeting}>
-        <AppText variant="h3" color="stone">
-          Hey you,
-        </AppText>
-        <AppText variant="h1">what are we up to today?</AppText>
+    <Screen
+      padded={false}
+      header={
+        <ScreenHeader
+          left={<Logo />}
+          right={
+            <View style={styles.headerRight}>
+              <BellButton />
+              <ProfileButton />
+            </View>
+          }
+        />
+      }
+    >
+      <View style={styles.intro}>
+        <View style={styles.titleRow}>
+          <AppText variant="title" accessibilityRole="header" style={styles.title}>
+            So, what shall we do?
+          </AppText>
+          <TitleSparkles />
+        </View>
+        <AppText color="textSecondary">A little inspiration for your next adventure.</AppText>
       </View>
 
-      <View>
-        <CloudCircle size={140} style={styles.heroCloud} />
-        <Card tone="sky" shadow="lg" style={styles.hero}>
-          <Sparkle size={22} style={styles.heroSparkleBig} />
-          <Sparkle size={12} style={styles.heroSparkleSmall} />
-          <StickerLabel text="On a whim" tilt={-3} />
-          <AppText variant="h2" style={styles.heroTitle}>
-            Bored? Let fate pick for you.
-          </AppText>
-          <Button
-            label={spun ? 'Spin again' : 'Spin the wheel'}
-            icon={Dices}
-            variant="dark"
-            onPress={() => setSpun(true)}
-          />
-          {spun && (
-            <AppText variant="small" style={styles.heroNote}>
-              The wheel’s still being built. Back very soon!
-            </AppText>
-          )}
-        </Card>
+      <View style={[styles.padded, styles.search]}>
+        <SearchBar onPress={() => soon('Search')} />
+      </View>
+
+      <View style={[styles.padded, styles.tiles]}>
+        <Tile label="On a Whim" icon={Dice5} onPress={() => soon('On a Whim')} />
+        <Tile label="Nearby" icon={MapPin} onPress={() => soon('Nearby')} />
+        <Tile label="Collections" icon={Layers} onPress={() => soon('Collections')} />
+        <Tile label="Plan" icon={Calendar} onPress={() => router.navigate('/plan')} />
       </View>
 
       <View style={styles.section}>
-        <AppText variant="h3">What’s the mood?</AppText>
-        <View style={styles.chips}>
-          {MOODS.map((m) => (
-            <Chip
-              key={m}
-              label={m}
-              selected={mood === m}
-              onPress={() => setMood(mood === m ? null : m)}
-            />
+        <SectionHeader title="Things to do" onSeeAll={() => soon('Things to do')} />
+        <FlatList
+          data={featured}
+          keyExtractor={(a) => a.id}
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.carousel}
+          renderItem={({ item }) => (
+            <ActivityCard activity={item} onPress={() => soon(item.title)} />
+          )}
+        />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Little challenges" onSeeAll={() => soon('Little challenges')} />
+        <ChallengeCarousel />
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader
+          title="Explore somewhere"
+          icon={Compass}
+          onSeeAll={() => soon('Explore somewhere')}
+        />
+        <View style={[styles.padded, styles.placeRow]}>
+          {placeCategories.map((p) => (
+            <PlaceTile key={p.id} place={p} onPress={() => soon(p.label)} />
           ))}
         </View>
       </View>
 
       <View style={styles.section}>
-        <AppText variant="h3">Your stash</AppText>
-        <Card shadow="sm" padded={false}>
-          <EmptyState
-            title="Nothing stashed yet"
-            body="Tap the heart on anything that looks fun and it'll wait for you here."
-          />
-        </Card>
+        <SectionHeader
+          title="Curated collections"
+          icon={Layers}
+          onSeeAll={() => soon('Collections')}
+        />
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={styles.carousel}
+        >
+          {collections.map((c) => (
+            <CollectionCard
+              key={c.id}
+              collection={c}
+              width={collectionWidth}
+              onPress={() => soon(c.name)}
+            />
+          ))}
+        </ScrollView>
       </View>
     </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  greeting: { gap: 2 },
-  hero: { gap: spacing.md, overflow: 'visible' },
-  heroCloud: { position: 'absolute', top: -30, right: -36 },
-  heroTitle: { maxWidth: 260 },
-  heroSparkleBig: { position: 'absolute', top: 18, right: 22 },
-  heroSparkleSmall: { position: 'absolute', top: 48, right: 52 },
-  heroNote: { marginTop: -spacing.xs },
-  section: { gap: spacing.sm },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs + 2 },
+  padded: { paddingHorizontal: layout.screenPadding },
+  intro: { paddingHorizontal: layout.screenPadding, paddingTop: spacing.sm, gap: 6 },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 6 },
+  title: { flexShrink: 1 },
+  search: { paddingTop: spacing.md },
+  tiles: { flexDirection: 'row', gap: spacing.xs + 2, paddingTop: spacing.lg - 2 },
+  section: { paddingTop: spacing.xl + 2, gap: spacing.sm },
+  carousel: { paddingHorizontal: layout.screenPadding, gap: spacing.sm, paddingBottom: 4 },
+  placeRow: { flexDirection: 'row', gap: spacing.xs + 2 },
 });

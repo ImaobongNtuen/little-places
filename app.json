@@ -12,10 +12,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#BDE0FF",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#5D0C20"
       },
       "predictiveBackGestureEnabled": false,
       "package": "co.littleplaces.app"
@@ -31,13 +29,14 @@
         "expo-splash-screen",
         {
           "image": "./assets/splash-icon.png",
-          "imageWidth": 160,
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#F1F8FF"
+          "backgroundColor": "#FFFFFF"
         }
-      ]
+      ],
+      "expo-image"
     ],
     "scheme": "littleplaces",
-    "backgroundColor": "#F1F8FF"
+    "backgroundColor": "#FFFFFF"
   }
 }
