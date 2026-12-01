@@ -9,12 +9,13 @@ import {
   Chip,
   EmptyState,
   Fab,
-  JournalButton,
+  IconButton,
   Screen,
   ScreenHeader,
   Tappable,
+  TextField,
 } from '@/components/ui';
-import { Camera } from '@/components/ui/icons';
+import { Camera, NotebookPen, Search, X } from '@/components/ui/icons';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { useMemories, type Memory } from '@/features/memories/MemoriesContext';
 import { MemoryTile, memoryImage } from '@/features/memories/MemoryTile';
@@ -49,12 +50,17 @@ const emptyCopy: Record<Filter, { title: string; body: string }> = {
 
 export default function MemoriesScreen() {
   const [filter, setFilter] = useState<Filter>('All');
+  const [searching, setSearching] = useState(false);
+  const [query, setQuery] = useState('');
+  const q = query.trim().toLowerCase();
   const { memories } = useMemories();
   const gate = useSignUpGate();
   const { width } = useWindowDimensions();
   const tileWidth = (width - layout.screenPadding * 2 - spacing.sm) / 2;
 
-  const shown = memories.filter(filterFns[filter]);
+  const shown = memories
+    .filter(filterFns[filter])
+    .filter((m) => !q || [m.title, m.note, m.felt ?? ''].some((t) => t.toLowerCase().includes(q)));
   // "A little look back": one older memory, no counters.
   const lookBack = useMemo(
     () => (memories.length > 1 ? memories[memories.length - 1] : undefined),
@@ -63,7 +69,29 @@ export default function MemoriesScreen() {
 
   return (
     <Screen
-      header={<ScreenHeader title="Memories" right={<JournalButton />} />}
+      header={
+        <ScreenHeader
+          title="Memories"
+          right={
+            <View style={styles.headerIcons}>
+              <IconButton
+                icon={NotebookPen}
+                accessibilityLabel="Journal (private notes)"
+                onPress={() => router.push('/journal')}
+              />
+              <IconButton
+                icon={searching ? X : Search}
+                accessibilityLabel={searching ? 'Close search' : 'Search memories'}
+                active={searching}
+                onPress={() => {
+                  setSearching((s) => !s);
+                  setQuery('');
+                }}
+              />
+            </View>
+          }
+        />
+      }
       overlay={
         <Fab
           label="Log a memory"
@@ -100,6 +128,17 @@ export default function MemoriesScreen() {
         </Tappable>
       )}
 
+      {searching && (
+        <TextField
+          placeholder="Search your memories"
+          value={query}
+          onChangeText={setQuery}
+          autoFocus
+          returnKeyType="search"
+          accessibilityLabel="Search your memories"
+        />
+      )}
+
       <View style={styles.chips}>
         {FILTERS.map((f) => (
           <Chip key={f} label={f} selected={filter === f} onPress={() => setFilter(f)} />
@@ -108,9 +147,16 @@ export default function MemoriesScreen() {
 
       {shown.length === 0 ? (
         <EmptyState
-          {...emptyCopy[filter]}
-          actionLabel={filter === 'All' ? 'Log a memory' : undefined}
-          onAction={filter === 'All' ? () => gate(() => router.push('/memories/new')) : undefined}
+          {...(q
+            ? {
+                title: `Nothing matches “${query.trim()}”`,
+                body: 'Try a different word, or clear the search.',
+              }
+            : emptyCopy[filter])}
+          actionLabel={filter === 'All' && !q ? 'Log a memory' : undefined}
+          onAction={
+            filter === 'All' && !q ? () => gate(() => router.push('/memories/new')) : undefined
+          }
         />
       ) : (
         <View style={styles.grid}>
@@ -129,6 +175,7 @@ export default function MemoriesScreen() {
 }
 
 const styles = StyleSheet.create({
+  headerIcons: { flexDirection: 'row', gap: spacing.xs },
   lookBack: { flexDirection: 'row', gap: spacing.sm, alignItems: 'center' },
   lookBackImg: { width: 64, height: 64, borderRadius: radii.sm },
   flex: { flex: 1, gap: 2 },
