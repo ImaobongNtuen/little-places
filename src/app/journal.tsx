@@ -1,17 +1,119 @@
-import { AppText, BackButton, Card, EmptyState, Screen, ScreenHeader } from '@/components/ui';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
+import {
+  AppText,
+  BackButton,
+  Button,
+  Card,
+  Chip,
+  EmptyState,
+  Screen,
+  ScreenHeader,
+  TextField,
+  useToast,
+} from '@/components/ui';
+import { Lock } from '@/components/ui/icons';
+import { promptForToday, useJournal } from '@/features/journal/JournalContext';
+import { useMemories } from '@/features/memories/MemoriesContext';
+import { friendlyDateTime } from '@/features/plan/dates';
+import { colors, layout, spacing } from '@/theme';
+
+/** Always private. Never shared, never public. */
 export default function JournalScreen() {
+  const { entries, addEntry } = useJournal();
+  const { memories, getMemory } = useMemories();
+  const toast = useToast();
+  const prompt = promptForToday();
+  const [body, setBody] = useState('');
+  const [memoryId, setMemoryId] = useState<string | null>(null);
+
   return (
     <Screen withTabBar={false} header={<ScreenHeader left={<BackButton />} title="Journal" />}>
-      <Card tone="lilac" style={{ gap: 4 }}>
-        <AppText variant="cardTitle" color="garnetDeep">
-          Just for you
+      <View style={styles.private}>
+        <Lock size={14} color={colors.textSecondary} strokeWidth={layout.iconStroke} />
+        <AppText variant="meta" color="textSecondary">
+          Only you can ever see this.
         </AppText>
-        <AppText color="textSecondary">
-          Your journal is always private. Nobody else can ever see it.
+      </View>
+
+      <Card tone="lilac" style={styles.prompt}>
+        <AppText variant="label" color="garnet">
+          Today’s prompt
+        </AppText>
+        <AppText variant="section" color="garnetDeep">
+          {prompt}
         </AppText>
       </Card>
-      <EmptyState title="A blank page, all yours" body="Daily prompts and notes land here soon." />
+
+      <TextField
+        placeholder="Write as much or as little as you like…"
+        value={body}
+        onChangeText={setBody}
+        multiline
+      />
+
+      {memories.length > 0 && (
+        <View style={styles.link}>
+          <AppText variant="label">Link a memory (optional)</AppText>
+          <View style={styles.chips}>
+            {memories.slice(0, 6).map((m) => (
+              <Chip
+                key={m.id}
+                label={m.title}
+                selected={memoryId === m.id}
+                onPress={() => setMemoryId(memoryId === m.id ? null : m.id)}
+              />
+            ))}
+          </View>
+        </View>
+      )}
+
+      <Button
+        label="Save note"
+        fullWidth
+        disabled={!body.trim()}
+        onPress={() => {
+          addEntry({ body: body.trim(), prompt, memoryId });
+          setBody('');
+          setMemoryId(null);
+          toast('Saved to your journal');
+        }}
+      />
+
+      <View style={styles.past}>
+        <AppText variant="section">Past notes</AppText>
+        {entries.length === 0 ? (
+          <EmptyState
+            title="A blank page, all yours"
+            body="Your notes will collect here, just for you."
+          />
+        ) : (
+          entries.map((e) => (
+            <Card key={e.id} style={styles.entry}>
+              <AppText variant="meta" color="textSecondary">
+                {friendlyDateTime(e.createdAt)}
+                {e.memoryId && getMemory(e.memoryId) ? ` · ${getMemory(e.memoryId)!.title}` : ''}
+              </AppText>
+              {e.prompt && (
+                <AppText variant="small" color="garnet">
+                  {e.prompt}
+                </AppText>
+              )}
+              <AppText>{e.body}</AppText>
+            </Card>
+          ))
+        )}
+      </View>
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  private: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: -spacing.md },
+  prompt: { gap: 4 },
+  link: { gap: spacing.xs },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  past: { gap: spacing.sm },
+  entry: { gap: 4 },
+});

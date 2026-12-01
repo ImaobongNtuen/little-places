@@ -6,6 +6,7 @@ import { AppText, Button, Card, CarouselDots, EmptyState, IconButton } from '@/c
 import { Bookmark, Check, X } from '@/components/ui/icons';
 import { challenges } from '@/data/seed/home';
 import { seedImages } from '@/data/seed/images';
+import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { layout, radii, spacing } from '@/theme';
 
 type ChallengeState = 'done' | 'saved' | 'skipped';
@@ -16,6 +17,7 @@ export function ChallengeCarousel() {
   const cardWidth = width - layout.screenPadding * 2;
   const [states, setStates] = useState<Record<string, ChallengeState | undefined>>({});
   const [index, setIndex] = useState(0);
+  const gate = useSignUpGate();
 
   const visible = challenges.filter((c) => states[c.id] !== 'skipped');
 
@@ -71,7 +73,7 @@ export function ChallengeCarousel() {
                   icon={Check}
                   size="sm"
                   variant={state === 'done' ? 'outline' : 'primary'}
-                  onPress={() => setState(item.id, 'done')}
+                  onPress={() => gate(() => setState(item.id, 'done'))}
                 />
                 <View style={styles.spacer} />
                 <IconButton
@@ -80,7 +82,7 @@ export function ChallengeCarousel() {
                   appearance="plain"
                   active={state === 'saved'}
                   accessibilityLabel={state === 'saved' ? 'Saved. Tap to unsave' : 'Save for later'}
-                  onPress={() => setState(item.id, 'saved')}
+                  onPress={() => gate(() => setState(item.id, 'saved'))}
                 />
                 <IconButton
                   icon={X}

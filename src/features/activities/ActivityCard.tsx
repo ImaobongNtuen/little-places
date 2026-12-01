@@ -5,6 +5,7 @@ import { AppText, Button, IconButton, Tappable } from '@/components/ui';
 import { Bookmark, Check, Clock, Plus, Wallet } from '@/components/ui/icons';
 import { seedImages } from '@/data/seed/images';
 import { budgetLabels, timeLabels, type Activity } from '@/data/seed/types';
+import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { useMyList } from '@/features/my-list/MyListContext';
 import { colors, layout, radii, shadows, spacing } from '@/theme';
 
@@ -19,6 +20,7 @@ export function ActivityCard({ activity, width = 232, onPress }: Props) {
   const { isInList, isSaved, toggleInList, toggleSaved } = useMyList();
   const inList = isInList(activity.id);
   const saved = isSaved(activity.id);
+  const gate = useSignUpGate();
 
   return (
     <View style={[styles.card, shadows.card, { width }]}>
@@ -37,7 +39,7 @@ export function ActivityCard({ activity, width = 232, onPress }: Props) {
         size={34}
         active={saved}
         accessibilityLabel={saved ? 'Saved. Tap to unsave' : 'Save'}
-        onPress={() => toggleSaved(activity.id)}
+        onPress={() => gate(() => toggleSaved(activity.id))}
         style={styles.bookmark}
       />
       <View style={styles.body}>
@@ -54,7 +56,7 @@ export function ActivityCard({ activity, width = 232, onPress }: Props) {
           variant={inList ? 'outline' : 'primary'}
           size="sm"
           fullWidth
-          onPress={() => toggleInList(activity.id)}
+          onPress={() => gate(() => toggleInList(activity.id))}
         />
       </View>
     </View>

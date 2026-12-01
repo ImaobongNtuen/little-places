@@ -28,7 +28,7 @@ export function BellButton({ unread = false }: { unread?: boolean }) {
     <IconButton
       icon={Bell}
       accessibilityLabel={unread ? 'Notifications, new activity' : 'Notifications'}
-      onPress={() => router.push({ pathname: '/soon', params: { title: 'Notifications' } })}
+      onPress={() => router.push('/notifications')}
     >
       {unread && <View style={styles.dot} />}
     </IconButton>

@@ -23,6 +23,10 @@ Active tab: tinted garnet icon, bold garnet label, short garnet underline. Inact
 Pushed screens: Profile (→ My List, settings), Activity detail, On a Whim, Post detail, Journal,
 Onboarding, "See all" lists. `/soon` is a temporary stand-in for screens not built yet.
 
+**Until Supabase (M4):** data lives on the device via `usePersistentState` (`src/lib/storage.ts`) in
+feature contexts (MyList, Plans, Memories, Journal, Prefs). Save/plan/log/like/comment actions go through
+`useSignUpGate()`, which shows the sign-up sheet once per session. Screen designs: Paper "LP" + the Figma file.
+
 **Logo:** a garnet-deep map pin whose head is a globe (peach lines), with a gold sparkle (`LogoMark`).
 Source of truth for branding + Home is the Paper file **"LP"** (brand board, splash, Home artboards).
 

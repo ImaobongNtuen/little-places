@@ -23,10 +23,6 @@ import { layout, spacing } from '@/theme';
 
 const featured = activities.filter((a) => a.status === 'published').slice(0, 8);
 
-function soon(title: string) {
-  router.push({ pathname: '/soon', params: { title } });
-}
-
 export default function HomeScreen() {
   const { width } = useWindowDimensions();
   const collectionWidth = (width - layout.screenPadding * 2 - spacing.sm + 2) / 2;
@@ -57,18 +53,18 @@ export default function HomeScreen() {
       </View>
 
       <View style={[styles.padded, styles.search]}>
-        <SearchBar onPress={() => soon('Search')} />
+        <SearchBar onPress={() => router.push('/search')} />
       </View>
 
       <View style={[styles.padded, styles.tiles]}>
-        <Tile label="Nearby" icon={MapPin} onPress={() => soon('Nearby')} />
-        <Tile label="On a Whim" icon={Dice5} onPress={() => soon('On a Whim')} />
-        <Tile label="Collections" icon={Layers} onPress={() => soon('Collections')} />
+        <Tile label="Nearby" icon={MapPin} onPress={() => router.navigate('/explore')} />
+        <Tile label="On a Whim" icon={Dice5} onPress={() => router.push('/whim')} />
+        <Tile label="Collections" icon={Layers} onPress={() => router.push('/collections')} />
         <Tile label="Plan" icon={Calendar} onPress={() => router.navigate('/plan')} />
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Things to do" onSeeAll={() => soon('Things to do')} />
+        <SectionHeader title="Things to do" onSeeAll={() => router.push('/activities')} />
         <FlatList
           data={featured}
           keyExtractor={(a) => a.id}
@@ -76,13 +72,13 @@ export default function HomeScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.carousel}
           renderItem={({ item }) => (
-            <ActivityCard activity={item} onPress={() => soon(item.title)} />
+            <ActivityCard activity={item} onPress={() => router.push(`/activity/${item.id}`)} />
           )}
         />
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Little challenges" onSeeAll={() => soon('Little challenges')} />
+        <SectionHeader title="Little challenges" onSeeAll={() => router.push('/challenges')} />
         <ChallengeCarousel />
       </View>
 
@@ -90,11 +86,11 @@ export default function HomeScreen() {
         <SectionHeader
           title="Explore somewhere"
           icon={Compass}
-          onSeeAll={() => soon('Explore somewhere')}
+          onSeeAll={() => router.push('/places/gardens')}
         />
         <View style={[styles.padded, styles.placeRow]}>
           {placeCategories.map((p) => (
-            <PlaceTile key={p.id} place={p} onPress={() => soon(p.label)} />
+            <PlaceTile key={p.id} place={p} onPress={() => router.push(`/places/${p.id}`)} />
           ))}
         </View>
       </View>
@@ -103,7 +99,7 @@ export default function HomeScreen() {
         <SectionHeader
           title="Curated collections"
           icon={Layers}
-          onSeeAll={() => soon('Collections')}
+          onSeeAll={() => router.push('/collections')}
         />
         <ScrollView
           horizontal
@@ -115,7 +111,7 @@ export default function HomeScreen() {
               key={c.id}
               collection={c}
               width={collectionWidth}
-              onPress={() => soon(c.name)}
+              onPress={() => router.push(`/collections/${c.id}`)}
             />
           ))}
         </ScrollView>

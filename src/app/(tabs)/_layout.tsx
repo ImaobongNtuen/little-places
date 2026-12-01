@@ -1,6 +1,8 @@
+import { Redirect } from 'expo-router';
 import { Tabs } from 'expo-router/tabs';
 
 import { TabBar } from '@/components/ui';
+import { usePrefs } from '@/features/onboarding/PrefsContext';
 import { CalendarDays, Compass, House, Images, type LucideIcon } from '@/components/ui/icons';
 import { colors } from '@/theme';
 
@@ -21,6 +23,10 @@ function tabIcon(Icon: LucideIcon) {
 }
 
 export default function TabsLayout() {
+  const { prefs } = usePrefs();
+  // First launch → onboarding (welcome → interests → optional area → browse as guest).
+  if (!prefs.onboarded) return <Redirect href="/onboarding" />;
+
   return (
     <Tabs
       tabBar={(props) => <TabBar {...props} />}
