@@ -1,26 +1,24 @@
-// "Little Places · warm & clean" design tokens (mirrors the tokens in the Paper file "LP").
+// "Little Places · Coastal calm" design tokens.
 // Screens and components read from here; never hard-code values or add new colours.
 
 export const colors = {
   bg: '#FFFFFF', // every screen
-  primary: '#A9D4F7', // light blue: primary fills (buttons, selected chips, active states, FAB) with dark text
-  primaryInk: '#1D5E96', // deeper blue: links, icons and text on white (4.5:1+)
-  primarySoft: '#E6F2FC', // pale blue surfaces
-  garnet: '#852842', // brand only (logo details); UI uses primary/primaryInk
-  garnetDeep: '#5D0C20', // logo + wordmark, headings on tinted cards
-  garnetCard: '#8E3A44', // primary collection cards
-  peach: '#F9E9E0', // quick-action tiles
-  lilac: '#ECE1E8', // challenge / highlight cards
-  lilacBorder: '#E2D2DC',
-  blush: '#EBCEC2', // secondary collection cards, soft fills
-  text: '#1E0A0E', // primary text
-  textSecondary: '#543F43', // subtitles, metadata
-  border: '#F2E8E4', // card borders
-  borderInput: '#E6D8D2', // inputs, search
-  dotInactive: '#E9C9C4', // carousel dots
-  sparkleRed: '#BA0B13', // decorative only
-  sparkleGold: '#FFBA42', // decorative only
-  notify: '#C50004', // notification dot
+  primary: '#A9CFF2', // light blue: primary fills (buttons, selected chips, FAB, active day) — dark text on it
+  primaryInk: '#1F5C8F', // deeper blue: links, icons, active tab, outline buttons on white (4.5:1+)
+  primarySoft: '#EDF5FC', // pale blue surfaces (map backdrop, segmented track)
+  deep: '#173A5E', // navy: logo pin + wordmark, headings on tinted cards, strong collection cards
+  surface: '#F2F6FA', // quick-action tiles, photo placeholders
+  highlight: '#EEF3F9', // challenge / highlight cards
+  highlightBorder: '#DEE7F1',
+  soft: '#DCEAF7', // secondary collection cards, soft fills
+  text: '#15202B', // primary text
+  textSecondary: '#4E5C6A', // subtitles, metadata
+  border: '#E7ECF1', // card borders
+  borderInput: '#D5DEE7', // inputs, search
+  dotInactive: '#C7D6E4', // carousel dots
+  sparkleCoral: '#E8806F', // decorative only
+  sparkleGold: '#F2B544', // decorative only — the one warm accent
+  notify: '#D64545', // notification dot
   white: '#FFFFFF',
 } as const;
 
@@ -43,11 +41,11 @@ export const radii = {
   pill: 999,
 } as const;
 
-/** Soft garnet-tinted shadow used by cards and tiles. */
+/** Soft navy-tinted shadows used by cards, tiles and floating elements. */
 export const shadows = {
-  card: { boxShadow: '0px 2px 8px 0px rgba(93, 12, 32, 0.08)' },
-  tile: { boxShadow: '0px 2px 8px 0px rgba(93, 12, 32, 0.06)' },
-  float: { boxShadow: '0px 6px 20px 0px rgba(93, 12, 32, 0.12)' },
+  card: { boxShadow: '0px 2px 8px 0px rgba(23, 58, 94, 0.08)' },
+  tile: { boxShadow: '0px 2px 8px 0px rgba(23, 58, 94, 0.06)' },
+  float: { boxShadow: '0px 6px 20px 0px rgba(23, 58, 94, 0.12)' },
 } as const;
 
 export const layout = {

@@ -11,7 +11,7 @@ type Props = {
   onPress?: () => void;
 };
 
-/** Filter/answer chip. Selected = garnet fill. */
+/** Filter/answer chip. Selected = light-blue fill. */
 export function Chip({ label, selected = false, onPress }: Props) {
   return (
     <Tappable

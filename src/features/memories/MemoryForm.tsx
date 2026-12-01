@@ -67,8 +67,8 @@ export function MemoryForm({
       )}
 
       {photoState === 'denied' && (
-        <Card tone="lilac" style={styles.notice}>
-          <AppText variant="bodyStrong" color="garnetDeep">
+        <Card tone="highlight" style={styles.notice}>
+          <AppText variant="bodyStrong" color="deep">
             Photos are switched off for Little Places
           </AppText>
           <AppText variant="small" color="textSecondary">
@@ -170,8 +170,8 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     borderWidth: 1.5,
     borderStyle: 'dashed',
-    borderColor: colors.blush,
-    backgroundColor: colors.peach,
+    borderColor: colors.soft,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 4,

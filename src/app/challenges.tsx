@@ -15,10 +15,10 @@ export default function ChallengesScreen() {
     >
       <AppText color="textSecondary">Small nudges, no pressure. Do one, do none.</AppText>
       {challenges.map((c) => (
-        <Card key={c.id} tone="lilac" style={styles.card}>
+        <Card key={c.id} tone="highlight" style={styles.card}>
           <Image source={seedImages[c.image]} style={styles.thumb} contentFit="cover" />
           <View style={styles.text}>
-            <AppText variant="cardTitle" color="garnetDeep">
+            <AppText variant="cardTitle" color="deep">
               {c.title}
             </AppText>
             <AppText variant="small" color="textSecondary">

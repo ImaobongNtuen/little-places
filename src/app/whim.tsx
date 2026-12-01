@@ -107,8 +107,8 @@ export default function WhimScreen() {
       <Screen withTabBar={false} header={header}>
         {spin.fudged && (
           <View style={styles.fudged}>
-            <Sparkles size={16} color={colors.garnetDeep} strokeWidth={1.8} />
-            <AppText variant="small" color="garnetDeep" style={styles.flex}>
+            <Sparkles size={16} color={colors.deep} strokeWidth={1.8} />
+            <AppText variant="small" color="deep" style={styles.flex}>
               We fudged the vibe a bit — nothing matched that mood exactly.
             </AppText>
           </View>
@@ -239,11 +239,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.sm,
     borderRadius: radii.card,
-    backgroundColor: colors.lilac,
+    backgroundColor: colors.highlight,
   },
   flex: { flex: 1 },
   result: { overflow: 'hidden', transform: [{ rotate: '-1deg' }] },
-  photo: { width: '100%', height: 220, backgroundColor: colors.peach },
+  photo: { width: '100%', height: 220, backgroundColor: colors.surface },
   bookmark: { position: 'absolute', top: 12, right: 12 },
   resultBody: { padding: spacing.md, gap: spacing.xs },
   resultTitle: { fontSize: 24, lineHeight: 30 },

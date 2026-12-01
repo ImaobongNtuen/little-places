@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-  reasonActive: { backgroundColor: colors.peach, borderColor: colors.blush },
+  reasonActive: { backgroundColor: colors.surface, borderColor: colors.soft },
   radio: {
     width: 20,
     height: 20,

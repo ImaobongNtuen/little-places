@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     overflow: 'hidden',
   },
-  photo: { width: '100%', height: 140, backgroundColor: colors.peach },
+  photo: { width: '100%', height: 140, backgroundColor: colors.surface },
   bookmark: { position: 'absolute', top: 10, right: 10 },
   body: { padding: spacing.sm, gap: spacing.xs },
   title: { minHeight: 40 },

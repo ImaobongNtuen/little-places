@@ -19,7 +19,7 @@ export function useTabBarClearance() {
 }
 
 /**
- * Floating tab bar. Active: tinted garnet icon, bold garnet label, short underline.
+ * Floating tab bar. Active: tinted blue icon, bold blue label, short underline.
  * Inactive: outline icon, dark label.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {

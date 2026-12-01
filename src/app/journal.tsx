@@ -37,11 +37,11 @@ export default function JournalScreen() {
         </AppText>
       </View>
 
-      <Card tone="lilac" style={styles.prompt}>
+      <Card tone="highlight" style={styles.prompt}>
         <AppText variant="label" color="primaryInk">
           Today’s prompt
         </AppText>
-        <AppText variant="section" color="garnetDeep">
+        <AppText variant="section" color="deep">
           {prompt}
         </AppText>
       </Card>

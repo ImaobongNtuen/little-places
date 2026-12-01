@@ -7,7 +7,7 @@ import { AppText } from './AppText';
 
 type MarkProps = {
   size?: number;
-  /** 'brand' = garnet pin on light backgrounds; 'light' = white pin on garnet. */
+  /** 'brand' = navy pin on light backgrounds; 'light' = white pin on blue. */
   tone?: 'brand' | 'light';
   /** Drop the fine latitude lines at small sizes. */
   simple?: boolean;
@@ -15,8 +15,8 @@ type MarkProps = {
 
 /** The Little Places mark: a map pin with a globe in its head and a gold sparkle. */
 export function LogoMark({ size = 30, tone = 'brand', simple = false }: MarkProps) {
-  const pin = tone === 'brand' ? colors.garnetDeep : colors.white;
-  const globe = tone === 'brand' ? colors.peach : colors.garnet;
+  const pin = tone === 'brand' ? colors.deep : colors.white;
+  const globe = tone === 'brand' ? colors.surface : colors.primaryInk;
   const stroke = simple ? 2.8 : 2.1;
   return (
     <Svg width={(size * 52) / 60} height={size} viewBox="0 0 52 60">
@@ -49,7 +49,7 @@ export function Logo() {
       accessibilityLabel="Little Places"
     >
       <LogoMark size={30} simple />
-      <AppText variant="wordmark" color="garnetDeep">
+      <AppText variant="wordmark" color="deep">
         Little Places
       </AppText>
     </View>

@@ -34,7 +34,7 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 86,
     borderRadius: radii.card,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.xs,

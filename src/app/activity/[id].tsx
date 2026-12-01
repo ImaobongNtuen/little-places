@@ -98,7 +98,7 @@ export default function ActivityDetailScreen() {
           <View style={styles.tags}>
             {activity.tags.map((t) => (
               <View key={t} style={styles.tag}>
-                <AppText variant="meta" color="garnetDeep">
+                <AppText variant="meta" color="deep">
                   {t}
                 </AppText>
               </View>
@@ -143,10 +143,10 @@ export default function ActivityDetailScreen() {
             ))}
           </View>
 
-          <Card tone="lilac" style={styles.goodToKnow}>
+          <Card tone="highlight" style={styles.goodToKnow}>
             <View style={styles.gtkHead}>
-              <Lightbulb size={18} color={colors.garnetDeep} strokeWidth={layout.iconStroke} />
-              <AppText variant="cardTitle" color="garnetDeep">
+              <Lightbulb size={18} color={colors.deep} strokeWidth={layout.iconStroke} />
+              <AppText variant="cardTitle" color="deep">
                 Good to know
               </AppText>
             </View>
@@ -211,7 +211,7 @@ export default function ActivityDetailScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
-  hero: { width: '100%', height: 340, backgroundColor: colors.peach },
+  hero: { width: '100%', height: 340, backgroundColor: colors.surface },
   sheet: {
     marginTop: -28,
     borderTopLeftRadius: 24,
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: radii.pill,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
   },
   lead: { fontSize: 15, lineHeight: 22 },
   info: { flexDirection: 'row', gap: spacing.xs, paddingTop: spacing.xs },

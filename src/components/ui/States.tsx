@@ -113,7 +113,7 @@ function EmptyArt() {
     <View style={styles.art} accessible={false}>
       <View style={styles.artCircle} />
       <LogoMark size={48} />
-      <Sparkle size={12} color="sparkleRed" style={styles.artSparkle} />
+      <Sparkle size={12} color="sparkleCoral" style={styles.artSparkle} />
     </View>
   );
 }
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
   artCircle: {
     ...StyleSheet.absoluteFill,
     borderRadius: radii.pill,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
   },
   artSparkle: { position: 'absolute', top: 14, left: 18 },
 });

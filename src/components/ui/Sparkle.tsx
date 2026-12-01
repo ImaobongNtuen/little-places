@@ -28,12 +28,12 @@ export function Sparkle({ size = 16, color = 'sparkleGold', style }: Props) {
   );
 }
 
-/** The red + gold pair that sits beside page titles. */
+/** The coral + gold pair that sits beside page titles. */
 export function TitleSparkles() {
   return (
     <View style={{ width: 26, height: 30 }} pointerEvents="none" accessible={false}>
       <Sparkle size={16} color="sparkleGold" style={{ position: 'absolute', left: 0, top: 10 }} />
-      <Sparkle size={10} color="sparkleRed" style={{ position: 'absolute', left: 14, top: 0 }} />
+      <Sparkle size={10} color="sparkleCoral" style={{ position: 'absolute', left: 14, top: 0 }} />
     </View>
   );
 }

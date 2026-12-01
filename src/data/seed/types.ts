@@ -36,7 +36,7 @@ export type Challenge = {
 export type Collection = {
   id: string;
   name: string;
-  tone: 'garnet' | 'blush';
+  tone: 'strong' | 'soft';
   image: SeedImageKey;
   activityIds: string[];
 };

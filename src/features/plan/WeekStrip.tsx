@@ -13,7 +13,7 @@ type Props = {
   days?: number;
 };
 
-/** Horizontal strip of upcoming days. Selected day = garnet. */
+/** Horizontal strip of upcoming days. Selected day = light blue. */
 export function WeekStrip({ selected, onSelect, marked = [], days = 14 }: Props) {
   return (
     <ScrollView

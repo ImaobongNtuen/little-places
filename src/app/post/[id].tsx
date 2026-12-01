@@ -108,7 +108,7 @@ export default function PostScreen() {
         {post.image && <Image source={post.image} style={styles.photo} contentFit="cover" />}
         {!isMine && (
           <View style={styles.ideaBadge}>
-            <AppText variant="label" color="garnetDeep">
+            <AppText variant="label" color="deep">
               Idea
             </AppText>
           </View>
@@ -151,7 +151,7 @@ export default function PostScreen() {
 
       {post.activityId && !isMine && (
         <Card style={styles.doThis}>
-          <AppText variant="section" color="garnetDeep">
+          <AppText variant="section" color="deep">
             Looks fun? Do this too
           </AppText>
           <Tappable
@@ -250,7 +250,7 @@ const styles = StyleSheet.create({
     width: 36,
     height: 36,
     borderRadius: radii.pill,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     width: '100%',
     aspectRatio: 4 / 5,
     borderRadius: radii.card,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
   },
   ideaBadge: {
     position: 'absolute',
@@ -276,6 +276,6 @@ const styles = StyleSheet.create({
     marginHorizontal: -8,
   },
   flex: { flex: 1 },
-  doThis: { backgroundColor: colors.peach, borderColor: colors.peach, gap: spacing.xs },
+  doThis: { backgroundColor: colors.surface, borderColor: colors.surface, gap: spacing.xs },
   comments: { gap: spacing.sm },
 });

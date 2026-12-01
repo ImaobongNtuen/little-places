@@ -9,7 +9,7 @@ import { Tappable } from './Tappable';
 
 type Props = {
   title: string;
-  /** Lucide icon, or omit for the garnet sparkle used by "Things to do" / "Little challenges". */
+  /** Lucide icon, or omit for the blue sparkle used by "Things to do" / "Little challenges". */
   icon?: LucideIcon;
   onSeeAll?: () => void;
 };

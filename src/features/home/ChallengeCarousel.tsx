@@ -55,11 +55,11 @@ export function ChallengeCarousel() {
         renderItem={({ item }) => {
           const state = states[item.id];
           return (
-            <Card tone="lilac" style={[styles.card, { width: cardWidth }]}>
+            <Card tone="highlight" style={[styles.card, { width: cardWidth }]}>
               <View style={styles.top}>
                 <Image source={seedImages[item.image]} style={styles.thumb} contentFit="cover" />
                 <View style={styles.text}>
-                  <AppText variant="cardTitle" color="garnetDeep">
+                  <AppText variant="cardTitle" color="deep">
                     {item.title}
                   </AppText>
                   <AppText variant="small" color="textSecondary">

@@ -10,9 +10,9 @@ import { sharingLabel, type Album } from './albums';
 import { memoryImage } from './MemoryTile';
 
 const TONES = [
-  { bg: colors.blush, tint: 'rgba(235,206,194,0.55)' },
-  { bg: colors.lilac, tint: 'rgba(236,225,232,0.55)' },
-  { bg: colors.peach, tint: 'rgba(249,233,224,0.55)' },
+  { bg: colors.soft, tint: 'rgba(220,234,247,0.55)' },
+  { bg: colors.highlight, tint: 'rgba(238,243,249,0.55)' },
+  { bg: colors.surface, tint: 'rgba(242,246,250,0.55)' },
 ] as const;
 
 const TILTS = ['-4deg', '3deg', '-2deg', '4deg'];
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
     borderWidth: 2,
     borderColor: colors.white,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
   },
   empty: { alignItems: 'center', justifyContent: 'center' },
   band: {

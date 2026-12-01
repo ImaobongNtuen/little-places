@@ -160,7 +160,7 @@ function Tile({
       <View style={styles.tileShade} />
       {post.kind === 'idea' && (
         <View style={styles.ideaBadge}>
-          <AppText variant="label" color="garnetDeep" style={styles.badgeText}>
+          <AppText variant="label" color="deep" style={styles.badgeText}>
             Idea
           </AppText>
         </View>
@@ -194,21 +194,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  shareRing: { borderStyle: 'dashed', backgroundColor: colors.peach },
+  shareRing: { borderStyle: 'dashed', backgroundColor: colors.surface },
   storiesHint: { flex: 1 },
   chipScroll: { marginHorizontal: -layout.screenPadding },
   chips: { gap: spacing.xs, paddingHorizontal: layout.screenPadding },
   grid: { gap: GAP },
   row: { flexDirection: 'row', gap: GAP },
   col: { gap: GAP },
-  tile: { borderRadius: radii.sm, overflow: 'hidden', backgroundColor: colors.peach },
+  tile: { borderRadius: radii.sm, overflow: 'hidden', backgroundColor: colors.surface },
   tileShade: {
     position: 'absolute',
     left: 0,
     right: 0,
     bottom: 0,
     height: '55%',
-    backgroundColor: 'rgba(30,10,14,0.28)',
+    backgroundColor: 'rgba(21,32,43,0.28)',
   },
   ideaBadge: {
     position: 'absolute',

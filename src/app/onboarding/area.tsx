@@ -49,10 +49,7 @@ export default function AreaScreen() {
               accessibilityLabel={a}
               style={[styles.row, i > 0 && styles.divider, active && styles.rowActive]}
             >
-              <AppText
-                variant={active ? 'cardTitle' : 'body'}
-                color={active ? 'garnetDeep' : 'text'}
-              >
+              <AppText variant={active ? 'cardTitle' : 'body'} color={active ? 'deep' : 'text'}>
                 {a}
               </AppText>
               <View style={[styles.radio, active && styles.radioOn]} />
@@ -73,7 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   divider: { borderTopWidth: 1, borderTopColor: colors.border },
-  rowActive: { backgroundColor: colors.peach },
+  rowActive: { backgroundColor: colors.surface },
   radio: {
     width: 22,
     height: 22,

@@ -157,6 +157,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primaryInk,
     marginTop: 4,
   },
-  line: { flex: 1, width: 2, backgroundColor: colors.blush, marginVertical: 2 },
+  line: { flex: 1, width: 2, backgroundColor: colors.soft, marginVertical: 2 },
   stopText: { flex: 1, paddingBottom: spacing.xs },
 });

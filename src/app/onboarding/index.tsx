@@ -16,7 +16,7 @@ export default function WelcomeScreen() {
         <Image source={seedImages.picnic} style={styles.photo} contentFit="cover" />
         <View style={styles.badge}>
           <LogoMark size={20} simple />
-          <AppText variant="cardTitle" color="garnetDeep" style={styles.badgeText}>
+          <AppText variant="cardTitle" color="deep" style={styles.badgeText}>
             Little Places
           </AppText>
         </View>

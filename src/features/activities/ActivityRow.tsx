@@ -66,7 +66,7 @@ export function TickCircle({
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingVertical: spacing.xs },
   main: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  thumb: { width: 56, height: 56, borderRadius: radii.sm, backgroundColor: colors.peach },
+  thumb: { width: 56, height: 56, borderRadius: radii.sm, backgroundColor: colors.surface },
   text: { flex: 1, gap: 2 },
   tick: {
     width: 30,

@@ -69,10 +69,10 @@ export default function SettingsScreen() {
         />
       </Card>
 
-      <Card tone="lilac" style={styles.privacy}>
+      <Card tone="highlight" style={styles.privacy}>
         <View style={styles.privacyHead}>
-          <Lock size={18} color={colors.garnetDeep} strokeWidth={layout.iconStroke} />
-          <AppText variant="cardTitle" color="garnetDeep">
+          <Lock size={18} color={colors.deep} strokeWidth={layout.iconStroke} />
+          <AppText variant="cardTitle" color="deep">
             Privacy, simply
           </AppText>
         </View>

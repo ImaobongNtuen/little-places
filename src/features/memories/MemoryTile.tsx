@@ -44,11 +44,11 @@ export function MemoryTile({
         )}
         <View style={styles.badge}>
           {isPublic ? (
-            <Globe size={12} color={colors.garnetDeep} strokeWidth={2} />
+            <Globe size={12} color={colors.deep} strokeWidth={2} />
           ) : (
-            <Lock size={12} color={colors.garnetDeep} strokeWidth={2} />
+            <Lock size={12} color={colors.deep} strokeWidth={2} />
           )}
-          <AppText variant="label" color="garnetDeep">
+          <AppText variant="label" color="deep">
             {isPublic ? 'Public' : 'Private'}
           </AppText>
         </View>
@@ -75,7 +75,7 @@ export function MemoryTile({
 }
 
 const styles = StyleSheet.create({
-  photo: { borderRadius: radii.card, overflow: 'hidden', backgroundColor: colors.peach },
+  photo: { borderRadius: radii.card, overflow: 'hidden', backgroundColor: colors.surface },
   placeholder: { flex: 1, alignItems: 'center', justifyContent: 'center' },
   badge: {
     position: 'absolute',

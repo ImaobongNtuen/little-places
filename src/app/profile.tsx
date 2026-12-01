@@ -139,5 +139,5 @@ const styles = StyleSheet.create({
   divider: { height: 1, backgroundColor: colors.border, marginLeft: spacing.md },
   posts: { gap: spacing.sm },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 4 },
-  cell: { borderRadius: radii.sm, backgroundColor: colors.peach },
+  cell: { borderRadius: radii.sm, backgroundColor: colors.surface },
 });

@@ -13,7 +13,7 @@ export function PlaceTile({ place, onPress }: { place: PlaceCategory; onPress?: 
     <Tappable onPress={onPress} accessibilityLabel={place.label} style={styles.placeTile}>
       <Image source={seedImages[place.image]} style={StyleSheet.absoluteFill} contentFit="cover" />
       <LinearGradient
-        colors={['rgba(30,10,14,0)', 'rgba(30,10,14,0.6)']}
+        colors={['rgba(21,32,43,0)', 'rgba(21,32,43,0.6)']}
         style={styles.placeShade}
       />
       <AppText variant="label" color="white" style={styles.placeLabel}>
@@ -33,8 +33,8 @@ export function CollectionCard({
   width: number;
   onPress?: () => void;
 }) {
-  const solid = collection.tone === 'garnet' ? colors.primaryInk : colors.blush;
-  const fadeFrom = collection.tone === 'garnet' ? 'rgba(29,94,150,' : 'rgba(235,206,194,';
+  const solid = collection.tone === 'strong' ? colors.deep : colors.soft;
+  const fadeFrom = collection.tone === 'strong' ? 'rgba(23,58,94,' : 'rgba(220,234,247,';
   return (
     <Tappable
       onPress={onPress}
@@ -57,7 +57,7 @@ export function CollectionCard({
       </View>
       <AppText
         variant="collection"
-        color={collection.tone === 'garnet' ? 'white' : 'garnetDeep'}
+        color={collection.tone === 'strong' ? 'white' : 'deep'}
         style={styles.collectionTitle}
         numberOfLines={3}
       >
@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
     height: 104,
     borderRadius: radii.card,
     overflow: 'hidden',
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
   },
   placeShade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 56 },
   placeLabel: { position: 'absolute', left: spacing.xs, bottom: spacing.xs },

@@ -10,7 +10,7 @@ type Props = {
   size?: number;
 };
 
-/** Round profile photo; guests get a soft blush circle with a person icon. */
+/** Round profile photo; guests get a soft blue circle with a person icon. */
 export function Avatar({ uri, size = 40 }: Props) {
   const box = { width: size, height: size, borderRadius: size / 2 };
   return (
@@ -18,7 +18,7 @@ export function Avatar({ uri, size = 40 }: Props) {
       {uri ? (
         <Image source={{ uri }} style={box} contentFit="cover" transition={150} />
       ) : (
-        <User size={size * 0.5} color={colors.garnetDeep} strokeWidth={1.8} />
+        <User size={size * 0.5} color={colors.deep} strokeWidth={1.8} />
       )}
     </View>
   );
@@ -26,7 +26,7 @@ export function Avatar({ uri, size = 40 }: Props) {
 
 const styles = StyleSheet.create({
   ring: {
-    backgroundColor: colors.blush,
+    backgroundColor: colors.soft,
     borderWidth: 1,
     borderColor: colors.border,
     borderRadius: radii.pill,

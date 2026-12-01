@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { colors, radii } from '@/theme';
 
-/** Active = garnet pill, inactive = soft dots. */
+/** Active = blue pill, inactive = soft dots. */
 export function CarouselDots({ count, index }: { count: number; index: number }) {
   return (
     <View

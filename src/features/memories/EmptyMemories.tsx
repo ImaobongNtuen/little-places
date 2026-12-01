@@ -30,7 +30,7 @@ export function EmptyMemories({ onStart }: { onStart: () => void }) {
   );
 }
 
-const shadow = { boxShadow: '0px 10px 24px 0px rgba(93, 12, 32, 0.16)' };
+const shadow = { boxShadow: '0px 10px 24px 0px rgba(23, 58, 94, 0.16)' };
 
 const styles = StyleSheet.create({
   wrap: { alignItems: 'center', paddingTop: spacing.xl, paddingHorizontal: spacing.md, gap: 6 },
@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.card + 4,
     borderWidth: 3,
     borderColor: colors.white,
-    backgroundColor: colors.peach,
+    backgroundColor: colors.surface,
     ...shadow,
   },
   back1: { transform: [{ translateX: -48 }, { translateY: -14 }, { rotate: '-12deg' }] },

@@ -29,7 +29,7 @@ Onboarding, "See all" lists. `/soon` is a temporary stand-in for screens not bui
 feature contexts (MyList, Plans, Memories, Journal, Prefs). Save/plan/log/like/comment actions go through
 `useSignUpGate()`, which shows the sign-up sheet once per session. Screen designs: Paper "LP" + the Figma file.
 
-**Logo:** a garnet-deep map pin whose head is a globe (peach lines), with a gold sparkle (`LogoMark`).
+**Logo:** a navy (`deep`) map pin whose head is a globe (pale lines), with a gold sparkle (`LogoMark`).
 Source of truth for branding + Home is the Paper file **"LP"** (brand board, splash, Home artboards).
 
 ## Stack
@@ -46,28 +46,25 @@ Source of truth for branding + Home is the Paper file **"LP"** (brand board, spl
   `expo-image` for photos. `expo-image-picker` only when the user taps "add photo"; compress before upload.
 - Runs in **Expo Go** until the development build (needed for Google sign-in).
 
-## Design system: "warm & clean"
+## Design system: "Coastal calm"
 
-Bright, clean, white. Standard iOS/Android patterns. Photos and content do the talking; colour is sparing.
-Tokens live in `src/theme/`. **Never hard-code colours, sizes or font names. Never add new colours.**
+Bright, clean, white, with a subtle cool palette around a light-blue primary. Standard iOS/Android patterns.
+Photos and content do the talking. Tokens live in `src/theme/`. **Never hard-code colours, sizes or font names.
+Never add new colours.**
 
 ```ts
-bg: '#FFFFFF'          // every screen
-primary: '#A9D4F7'     // LIGHT BLUE primary fill: buttons, selected chips, FAB, active day — always DARK text on it
-primaryInk: '#1D5E96'  // deeper blue for links ("See all →"), icons, active tab, outline buttons on white
-primarySoft: '#E6F2FC' // pale blue surfaces
-garnet: '#852842'      // brand only (logo details) — not for UI
-garnetDeep: '#5D0C20'  // logo pin + wordmark, headings on tinted cards
-peach: '#F9E9E0'       // quick-action tiles
-lilac: '#ECE1E8'       // challenge / highlight cards (border lilacBorder '#E2D2DC')
-blush: '#EBCEC2'       // secondary collection cards, soft fills
-garnetCard: '#8E3A44'  // legacy; collection cards now use primaryInk (white serif text)
-text: '#1E0A0E'        // primary text
-textSecondary: '#543F43'
-border: '#F2E8E4'      // card borders;  borderInput: '#E6D8D2'
-sparkleRed: '#BA0B13', sparkleGold: '#FFBA42'   // decorative only
-notify: '#C50004'      // notification dot
-dotInactive: '#E9C9C4' // carousel dots
+bg: '#FFFFFF'            // every screen
+primary: '#A9CFF2'       // LIGHT BLUE fill: buttons, selected chips, FAB, active day — always DARK text on it
+primaryInk: '#1F5C8F'    // deeper blue: links ("See all →"), icons, active tab, outline buttons on white
+primarySoft: '#EDF5FC'   // pale blue surfaces (map backdrop, segmented track)
+deep: '#173A5E'          // navy: logo pin + wordmark, headings on tinted cards, strong collection cards
+surface: '#F2F6FA'       // quick-action tiles, photo placeholders
+highlight: '#EEF3F9'     // challenge / highlight cards (border highlightBorder '#DEE7F1')
+soft: '#DCEAF7'          // secondary collection cards, soft fills
+text: '#15202B'          // primary text;  textSecondary: '#4E5C6A'
+border: '#E7ECF1'        // card borders;  borderInput: '#D5DEE7';  dotInactive: '#C7D6E4'
+sparkleGold: '#F2B544', sparkleCoral: '#E8806F'   // decorative only (gold is the one warm accent)
+notify: '#D64545'        // notification dot
 ```
 
 **One light-blue primary action per card/area.** Never put light-blue text on white (fails contrast) — use `primaryInk`.
@@ -78,11 +75,11 @@ metadata/tags 12 (**never below 12**), buttons 13–14.
 
 Shape and depth:
 
-- **Card:** white, 1px `border`, radius 14, shadow `0 2px 8px rgba(93,12,32,0.08)`. Photos have rounded top corners, cover fit.
-- **Tile:** radius 14, peach fill, soft shadow.
+- **Card:** white, 1px `border`, radius 14, shadow `0 2px 8px rgba(23,58,94,0.08)`. Photos have rounded top corners, cover fit.
+- **Tile:** radius 14, `surface` fill, soft shadow.
 - **Buttons and search:** full pills. Primary = light blue + dark text. Secondary = white (e.g. round icon buttons).
 - **Touch targets ≥ 44pt**, even when the visual is smaller (use `hitSlop`).
-- **Signature details:** small red + gold 4-point sparkles by the page title. Section header = `[icon] Fraunces heading … See all →`
+- **Signature details:** small coral + gold 4-point sparkles by the page title. Section header = `[icon] Fraunces heading … See all →`
   (`primaryInk`). Bookmark = white circle on the top-right of photo cards. Carousel dots: active = blue pill,
   inactive = `dotInactive`. Floating tab bar: white, radius 22, 1px border, soft shadow, inset 14px.
 

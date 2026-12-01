@@ -46,7 +46,7 @@ export function Sheet({ visible, onClose, children, accessibilityLabel }: Props)
 
 const styles = StyleSheet.create({
   root: { flex: 1, justifyContent: 'flex-end' },
-  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(30,10,14,0.45)' },
+  scrim: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(21,32,43,0.45)' },
   sheet: {
     backgroundColor: colors.white,
     borderTopLeftRadius: 24,
