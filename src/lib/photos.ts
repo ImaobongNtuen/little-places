@@ -1,4 +1,5 @@
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import { Directory, File, Paths } from 'expo-file-system';
 import * as ImagePicker from 'expo-image-picker';
 
 export type PickResult =
@@ -29,8 +30,24 @@ export async function pickAndCompressPhoto(aspect: [number, number] = [4, 5]): P
     if (asset.width > 1080) context.resize({ width: 1080 });
     const rendered = await context.renderAsync();
     const saved = await rendered.saveAsync({ compress: 0.7, format: SaveFormat.JPEG });
-    return { status: 'picked', uri: saved.uri };
+    return { status: 'picked', uri: await keepForGood(saved.uri) };
   } catch {
     return { status: 'error' };
+  }
+}
+
+/**
+ * The compressed photo lands in the cache, which the phone may clear when space runs low.
+ * Copy it into the app's documents folder so memories and covers don't lose their photos.
+ */
+async function keepForGood(uri: string): Promise<string> {
+  try {
+    const dir = new Directory(Paths.document, 'photos');
+    if (!dir.exists) dir.create({ idempotent: true });
+    const dest = new File(dir, `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`);
+    await new File(uri).copy(dest);
+    return dest.uri;
+  } catch {
+    return uri;
   }
 }

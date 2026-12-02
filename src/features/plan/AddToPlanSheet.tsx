@@ -39,7 +39,7 @@ export function AddToPlanSheet({
                   if (!already) addStop(p.id, activityId);
                   toast(already ? 'Already in this plan' : `Added to “${p.title}”`);
                   onClose();
-                  router.push(`/plans/${p.id}`);
+                  router.navigate(`/plans/${p.id}`);
                 }}
                 accessibilityLabel={`Add to ${p.title}`}
                 style={styles.row}

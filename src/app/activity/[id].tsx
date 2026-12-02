@@ -116,7 +116,9 @@ export default function ActivityDetailScreen() {
           </AppText>
           {doneThisWeek > 0 && (
             <AppText variant="label" color="primaryInk">
-              {doneThisWeek} {doneThisWeek === 1 ? 'person' : 'people'} did this this week
+              {doneThisWeek === 1
+                ? 'You did this this week'
+                : `You did this ${doneThisWeek} times this week`}
             </AppText>
           )}
 

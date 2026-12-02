@@ -3,7 +3,7 @@ import * as Location from 'expo-location';
 import { router } from 'expo-router';
 import { useMemo, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import MapView, { type MapStyleElement } from 'react-native-maps';
+import MapView, { Marker, type MapStyleElement } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Button, IconButton, SearchBar, Tappable, useToast } from '@/components/ui';
@@ -61,7 +61,7 @@ export default function PlanMapScreen() {
   const toast = useToast();
   const mapRef = useRef<MapView>(null);
   const [locating, setLocating] = useState(false);
-  const [showMe, setShowMe] = useState(false);
+  const [me, setMe] = useState<{ latitude: number; longitude: number } | null>(null);
 
   const initialRegion = useMemo(() => regionForArea(prefs), [prefs]);
   const ideas = useMemo(
@@ -71,6 +71,7 @@ export default function PlanMapScreen() {
 
   // Location is optional and one-off: asked only when tapped, never tracked.
   const locateOnce = async () => {
+    if (locating) return;
     setLocating(true);
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
@@ -79,7 +80,7 @@ export default function PlanMapScreen() {
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setShowMe(true);
+      setMe({ latitude: pos.coords.latitude, longitude: pos.coords.longitude });
       mapRef.current?.animateToRegion(
         {
           latitude: pos.coords.latitude,
@@ -102,14 +103,16 @@ export default function PlanMapScreen() {
         ref={mapRef}
         style={StyleSheet.absoluteFill}
         initialRegion={initialRegion}
-        showsUserLocation={showMe}
         showsCompass={false}
         toolbarEnabled={false}
         pointsOfInterestFilter={[...FUN_PLACES]}
         customMapStyle={ANDROID_STYLE}
         mapPadding={{ top: insets.top + 60, right: 0, bottom: 320, left: 0 }}
         accessibilityLabel="Map of fun places around you"
-      />
+      >
+        {/* Read once, shown once — never live tracking. */}
+        {me && <Marker coordinate={me} title="You were here" pinColor={colors.accent} />}
+      </MapView>
 
       <View style={[styles.top, { paddingTop: insets.top + spacing.xs }]}>
         <IconButton
@@ -126,7 +129,7 @@ export default function PlanMapScreen() {
           icon={LocateFixed}
           appearance="float"
           size={46}
-          active={showMe}
+          active={!!me}
           accessibilityLabel={locating ? 'Finding you' : 'Show where I am (one time)'}
           onPress={locateOnce}
         />

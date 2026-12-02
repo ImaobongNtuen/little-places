@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { AppState, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui';
 import { Check } from '@/components/ui/icons';
@@ -18,7 +19,17 @@ const DAY = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 export function OutingsCalendar() {
   const { memories } = useMemories();
   const { doneItems } = useThingsDone();
-  const [today] = useState(() => new Date());
+  const [today, setToday] = useState(() => new Date());
+  // Home stays mounted, so refresh "today" when the screen or the app comes back.
+  const refresh = useCallback(() => {
+    const now = new Date();
+    setToday((t) => (t.toDateString() === now.toDateString() ? t : now));
+  }, []);
+  useFocusEffect(refresh);
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && refresh());
+    return () => sub.remove();
+  }, [refresh]);
 
   const stats = useMemo(
     () =>

@@ -14,6 +14,7 @@ import {
   IconButton,
   Screen,
   ScreenHeader,
+  useToast,
 } from '@/components/ui';
 import { Bookmark, Dice5, Pencil, RefreshCw, Sparkles } from '@/components/ui/icons';
 import { activities } from '@/data/seed/activities';
@@ -59,6 +60,7 @@ export default function WhimScreen() {
   const reduceMotion = useReduceMotion();
   const { isSaved, toggleSaved } = useMyList();
   const gate = useSignUpGate();
+  const toast = useToast();
 
   const complete =
     answers.time && answers.budget && answers.mood && answers.setting
@@ -78,6 +80,10 @@ export default function WhimScreen() {
 
   const tryAnother = () => {
     if (!spin || spin === 'none') return;
+    if (spin.queue.length < 2) {
+      toast('That’s the only match — change your answers for more');
+      return;
+    }
     // Cycles through every match without repeats, then starts a fresh shuffle.
     if (spin.index + 1 < spin.queue.length) setSpin({ ...spin, index: spin.index + 1 });
     else setSpin({ ...spin, queue: shuffled(spin.queue), index: 0 });

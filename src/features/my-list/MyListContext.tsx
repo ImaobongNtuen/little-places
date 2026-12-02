@@ -27,18 +27,30 @@ export function MyListProvider({ children }: { children: ReactNode }) {
   const [doneIds, setDoneIds, , resetDone] = usePersistentState<string[]>('done', []);
   const [savedIds, setSavedIds, , resetSaved] = usePersistentState<string[]>('saved', []);
 
-  const toggleInList = useCallback((id: string) => setListIds((s) => toggle(s, id)), [setListIds]);
   const toggleDone = useCallback((id: string) => setDoneIds((s) => toggle(s, id)), [setDoneIds]);
-  const toggleSaved = useCallback((id: string) => setSavedIds((s) => toggle(s, id)), [setSavedIds]);
+  // The bookmark is My List. Older "saved" ids are folded in so nothing saved goes missing.
+  const toggleSaved = useCallback(
+    (id: string) => {
+      const saved = listIds.includes(id) || savedIds.includes(id);
+      setSavedIds((s) => s.filter((x) => x !== id));
+      setListIds((s) => (saved ? s.filter((x) => x !== id) : s.includes(id) ? s : [...s, id]));
+    },
+    [listIds, savedIds, setListIds, setSavedIds],
+  );
+  const toggleInList = toggleSaved;
+  const allListIds = useMemo(
+    () => [...listIds, ...savedIds.filter((id) => !listIds.includes(id))],
+    [listIds, savedIds],
+  );
 
   const value = useMemo<MyListState>(
     () => ({
-      listIds,
+      listIds: allListIds,
       doneIds,
       savedIds,
-      isInList: (id) => listIds.includes(id),
+      isInList: (id) => allListIds.includes(id),
       isDone: (id) => doneIds.includes(id),
-      isSaved: (id) => savedIds.includes(id),
+      isSaved: (id) => allListIds.includes(id),
       toggleInList,
       toggleDone,
       toggleSaved,
@@ -49,7 +61,7 @@ export function MyListProvider({ children }: { children: ReactNode }) {
       },
     }),
     [
-      listIds,
+      allListIds,
       doneIds,
       savedIds,
       toggleInList,

@@ -15,6 +15,7 @@ export default function AreaScreen() {
   const [saving, setSaving] = useState(false);
 
   const finish = async (skip: boolean) => {
+    if (saving) return;
     setSaving(true);
     const place = skip ? null : await resolvePlace(text, located);
     updatePrefs({ area: place?.area ?? null, areaCoords: place?.coords ?? null, onboarded: true });

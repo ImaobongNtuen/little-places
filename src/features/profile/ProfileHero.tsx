@@ -72,6 +72,7 @@ export function ProfileHero({
         <Tappable
           onPress={onChangeCover}
           accessibilityLabel={coverUri ? 'Change cover photo' : 'Add a cover photo'}
+          hitSlop={8}
           style={[styles.coverButton, shadows.card]}
         >
           <ImagePlus size={15} color={colors.text} strokeWidth={2} />
@@ -125,6 +126,7 @@ export function ProfileHero({
           <Tappable
             onPress={() => router.push('/area')}
             accessibilityLabel={area ? `Around ${area}. Change area` : 'Set your area'}
+            hitSlop={8}
             style={styles.tag}
           >
             <MapPin size={13} color={colors.primaryInk} strokeWidth={2} />

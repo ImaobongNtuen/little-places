@@ -33,11 +33,17 @@ export default function NewPlanScreen() {
   const [stops, setStops] = useState<string[]>(first ? [first.id] : []);
   const [people, setPeople] = useState<string[]>([]);
 
-  // Suggest stops from My List first, then everything else.
+  // Picked stops first (so you can always see and untick them), then My List, then the rest.
+  const picked = stops.map(getActivity).filter((a) => a !== undefined);
   const suggestions = [
-    ...listIds.map(getActivity).filter((a) => a !== undefined),
-    ...activities.filter((a) => !listIds.includes(a.id)),
-  ].slice(0, 12);
+    ...picked,
+    ...[
+      ...listIds.map(getActivity).filter((a) => a !== undefined),
+      ...activities.filter((a) => !listIds.includes(a.id)),
+    ]
+      .filter((a) => !stops.includes(a.id))
+      .slice(0, Math.max(0, 12 - picked.length)),
+  ];
 
   const toggle = (id: string) =>
     setStops((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));

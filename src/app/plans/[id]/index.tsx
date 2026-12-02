@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import {
   AppText,
@@ -18,7 +18,7 @@ import {
   useToast,
 } from '@/components/ui';
 import { CircleCheck, Plus, Trash2, X } from '@/components/ui/icons';
-import { getActivity } from '@/data/seed/activities';
+import { activities, getActivity } from '@/data/seed/activities';
 import { seedImages } from '@/data/seed/images';
 import { friendlyDate } from '@/features/plan/dates';
 import { usePlans } from '@/features/plan/PlansContext';
@@ -28,10 +28,11 @@ import { colors, fonts, radii, spacing } from '@/theme';
 /** One plan: when, who's coming, the stops — and "Mark as done" to finish it. */
 export default function PlanDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const { getPlan, updatePlan, removePlan } = usePlans();
+  const { getPlan, updatePlan, removePlan, addStop } = usePlans();
   const plan = id ? getPlan(id) : undefined;
   const toast = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
 
   if (!plan) {
     return (
@@ -40,7 +41,7 @@ export default function PlanDetailScreen() {
           title="This plan’s gone"
           body="It may have been deleted."
           actionLabel="Your plans"
-          onAction={() => router.replace('/plan')}
+          onAction={() => router.dismissTo('/plan')}
         />
       </Screen>
     );
@@ -145,7 +146,7 @@ export default function PlanDetailScreen() {
             icon={Plus}
             variant="outline"
             size="sm"
-            onPress={() => router.push('/activities')}
+            onPress={() => setAddOpen(true)}
           />
         )}
       </View>
@@ -155,10 +156,35 @@ export default function PlanDetailScreen() {
           label="Mark as done"
           icon={CircleCheck}
           fullWidth
-          disabled={stops.length === 0}
           onPress={() => router.push(`/plans/${plan.id}/done`)}
         />
       )}
+
+      <Sheet visible={addOpen} onClose={() => setAddOpen(false)} accessibilityLabel="Add a stop">
+        <AppText variant="section">Add a stop</AppText>
+        <ScrollView style={styles.picker} showsVerticalScrollIndicator={false}>
+          {activities
+            .filter((a) => a.status === 'published' && !plan.activityIds.includes(a.id))
+            .map((a) => (
+              <Tappable
+                key={a.id}
+                onPress={() => {
+                  addStop(plan.id, a.id);
+                  setAddOpen(false);
+                  toast(`Added ${a.title}`);
+                }}
+                accessibilityLabel={`Add ${a.title}`}
+                style={styles.pickRow}
+              >
+                <Image source={seedImages[a.image]} style={styles.thumb} contentFit="cover" />
+                <AppText variant="cardTitle" style={styles.flex} numberOfLines={2}>
+                  {a.title}
+                </AppText>
+                <Plus size={20} color={colors.primaryInk} strokeWidth={2.2} />
+              </Tappable>
+            ))}
+        </ScrollView>
+      </Sheet>
 
       <Sheet
         visible={confirmDelete}
@@ -190,6 +216,8 @@ export default function PlanDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  picker: { maxHeight: 380 },
+  pickRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 56 },
   head: { gap: 4 },
   title: { fontFamily: fonts.display.bold, fontSize: 30, lineHeight: 35, color: colors.text },
   block: { gap: spacing.sm },

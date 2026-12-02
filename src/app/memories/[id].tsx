@@ -96,6 +96,11 @@ export default function MemoryScreen() {
         onChange={(d) => {
           if (d.shared !== draft.shared)
             toast(d.shared ? 'Shared to Explore' : 'Removed from Explore');
+          if (d.photoUris.length === 0) {
+            toast('A memory keeps at least one photo');
+            setDraft({ ...d, photoUris: draft.photoUris });
+            return;
+          }
           setDraft(d);
         }}
       />

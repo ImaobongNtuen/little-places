@@ -45,7 +45,7 @@ export default function FinishPlanScreen() {
           title={plan ? 'Already done — look at you go!' : 'This plan’s gone'}
           body="Find it in your memories or under Things done on your profile."
           actionLabel="Go to your profile"
-          onAction={() => router.replace('/profile')}
+          onAction={() => router.dismissTo('/profile')}
         />
       </Screen>
     );

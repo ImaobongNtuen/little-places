@@ -18,12 +18,13 @@ import {
   ListPlus,
   Lock,
   NotebookPen,
+  Trash2,
   type LucideIcon,
 } from '@/components/ui/icons';
 import { getActivity } from '@/data/seed/activities';
 import { seedImages } from '@/data/seed/images';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
-import { useThingsDone } from '@/features/done/ThingsDoneContext';
+import { useThingsDone, type DoneItem } from '@/features/done/ThingsDoneContext';
 import { useJournal } from '@/features/journal/JournalContext';
 import { NoteCard } from '@/features/journal/NoteCard';
 import { useLists } from '@/features/lists/ListsContext';
@@ -186,9 +187,18 @@ function MemoriesTab({ moments, cardWidth }: { moments: Moment[]; cardWidth: num
   const gate = useSignUpGate();
   const { entries } = useJournal();
   const journaled = useMemo(() => new Set(entries.map((e) => e.memoryId)), [entries]);
+  const { removeDone } = useThingsDone();
+  const toast = useToast();
+  const [open, setOpen] = useState<DoneItem | null>(null);
+  const [confirm, setConfirm] = useState(false);
   const log = () => gate(() => router.push('/memories/new'));
+  const close = () => {
+    setOpen(null);
+    setConfirm(false);
+  };
 
   if (moments.length === 0) return <EmptyMemories onStart={log} />;
+  const firstStop = open?.activityIds[0];
 
   return (
     <View style={styles.grid}>
@@ -207,13 +217,55 @@ function MemoriesTab({ moments, cardWidth }: { moments: Moment[]; cardWidth: num
             key={m.item.id}
             item={m.item}
             width={cardWidth}
-            onPress={() => {
-              const first = m.item.activityIds[0];
-              if (first) router.push(`/activity/${first}`);
-            }}
+            onPress={() => setOpen(m.item)}
           />
         ),
       )}
+
+      <Sheet visible={!!open} onClose={close} accessibilityLabel={open?.title ?? 'Done'}>
+        {open && (
+          <>
+            <AppText variant="label" color="primaryInk">
+              Done · {friendlyDateTime(open.doneAt)}
+            </AppText>
+            <AppText variant="section">{open.title}</AppText>
+            {open.people.length > 0 && (
+              <AppText color="textSecondary">With {open.people.join(', ')}</AppText>
+            )}
+            {firstStop && !confirm && (
+              <Button
+                label="Do it again"
+                variant="secondary"
+                fullWidth
+                onPress={() => {
+                  close();
+                  router.push(`/activity/${firstStop}`);
+                }}
+              />
+            )}
+            <Button
+              label={confirm ? 'Yes, remove it' : 'Remove from Done'}
+              icon={Trash2}
+              variant={confirm ? 'primary' : 'secondary'}
+              fullWidth
+              onPress={() => {
+                if (!confirm) return setConfirm(true);
+                removeDone(open.id);
+                close();
+                toast('Removed');
+              }}
+            />
+            {confirm && (
+              <Button
+                label="Keep it"
+                variant="secondary"
+                fullWidth
+                onPress={() => setConfirm(false)}
+              />
+            )}
+          </>
+        )}
+      </Sheet>
     </View>
   );
 }
