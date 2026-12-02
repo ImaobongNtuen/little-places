@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   AppText,
   BackButton,
+  CarouselDots,
   Button,
   EmptyState,
   IconButton,
@@ -47,7 +48,7 @@ export default function PostScreen() {
   const feed = useMemo(() => buildFeed(memories), [memories]);
   const post = feed.find((p) => p.id === id);
   const insets = useSafeAreaInsets();
-  const { height } = useWindowDimensions();
+  const { width, height } = useWindowDimensions();
   const gate = useSignUpGate();
   const toast = useToast();
 
@@ -72,27 +73,6 @@ export default function PostScreen() {
 
   const isMine = post.kind === 'mine';
   const activity = post.activityId ? getActivity(post.activityId) : undefined;
-  // Thumbnails: the post's own photos, or (for single-photo posts) related ideas to hop to.
-  const related = feed.filter((p) => p.id !== post.id && p.category === post.category).slice(0, 4);
-  const thumbs =
-    post.images.length > 1
-      ? post.images.map((img, i) => ({
-          key: String(i),
-          img,
-          onPress: () => setPhoto(i),
-          active: i === photo,
-        }))
-      : [
-          { key: post.id, img: post.images[0]!, onPress: () => setPhoto(0), active: true },
-          ...related
-            .filter((p) => p.image)
-            .map((p) => ({
-              key: p.id,
-              img: p.image!,
-              onPress: () => router.replace(`/post/${p.id}`),
-              active: false,
-            })),
-        ];
   // Who's going: people on your upcoming plans that include this activity.
   const going = Array.from(
     new Set(
@@ -113,32 +93,33 @@ export default function PostScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={{ height: height * 0.52 }}>
-          {post.images[photo] && (
-            <Image
-              source={post.images[photo]}
-              style={StyleSheet.absoluteFill}
-              contentFit="cover"
-              transition={200}
-            />
+          {/* More than one photo: swipe sideways (dots show where you are). */}
+          <ScrollView
+            horizontal
+            pagingEnabled
+            showsHorizontalScrollIndicator={false}
+            scrollEnabled={post.images.length > 1}
+            onMomentumScrollEnd={(e) => setPhoto(Math.round(e.nativeEvent.contentOffset.x / width))}
+          >
+            {post.images.map((img, i) => (
+              <Image
+                key={i}
+                source={img}
+                style={{ width, height: height * 0.52 }}
+                contentFit="cover"
+                transition={200}
+                accessibilityLabel={`Photo ${i + 1} of ${post.images.length}`}
+              />
+            ))}
+          </ScrollView>
+          {post.images.length > 1 && (
+            <View style={styles.dots} pointerEvents="none">
+              <CarouselDots count={post.images.length} index={photo} />
+            </View>
           )}
         </View>
 
         <View style={styles.sheet}>
-          {thumbs.length > 0 && (
-            <View style={styles.thumbs}>
-              {thumbs.map((t) => (
-                <Tappable
-                  key={t.key}
-                  onPress={t.onPress}
-                  accessibilityLabel={t.active ? 'Current photo' : 'Show this'}
-                  style={[styles.thumb, t.active && styles.thumbActive]}
-                >
-                  <Image source={t.img} style={StyleSheet.absoluteFill} contentFit="cover" />
-                </Tappable>
-              ))}
-            </View>
-          )}
-
           {prefs.area && (
             <View style={styles.where}>
               <MapPin size={16} color={colors.textSecondary} strokeWidth={1.8} />
@@ -319,8 +300,6 @@ export default function PostScreen() {
   );
 }
 
-const THUMB = 54;
-
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.bg },
   flex: { flex: 1, gap: 4 },
@@ -333,24 +312,7 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.xl,
     gap: spacing.sm,
   },
-  thumbs: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: spacing.xs,
-    marginTop: -THUMB / 2 - 4,
-    marginBottom: spacing.xs,
-  },
-  thumb: {
-    width: THUMB,
-    height: THUMB,
-    borderRadius: radii.pill,
-    overflow: 'hidden',
-    borderWidth: 3,
-    borderColor: colors.white,
-    backgroundColor: colors.surface,
-  },
-  thumbActive: { width: THUMB + 18, height: THUMB + 18, borderColor: colors.accent },
+  dots: { position: 'absolute', left: 0, right: 0, bottom: 36 + spacing.sm },
   where: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { fontFamily: fonts.display.bold, fontSize: 30, lineHeight: 35, color: colors.text },
   byline: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexWrap: 'wrap' },

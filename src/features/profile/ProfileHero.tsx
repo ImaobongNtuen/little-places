@@ -1,20 +1,11 @@
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Linking, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Linking, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Avatar, Button, IconButton, Sparkle, Tappable } from '@/components/ui';
-import {
-  Heart,
-  ImagePlus,
-  Link,
-  MapPin,
-  Pencil,
-  Settings,
-  Sun,
-  type LucideIcon,
-} from '@/components/ui/icons';
+import { AppText, Avatar, Button, IconButton, Tappable } from '@/components/ui';
+import { ImagePlus, Link, MapPin, Pencil, Settings } from '@/components/ui/icons';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 
 import { displayBioLink } from './bioLink';
@@ -35,7 +26,7 @@ const COVER = 190;
 const DOTS = [colors.accent, colors.sparkleCoral, colors.sparkleGold, colors.primaryInk] as const;
 
 /**
- * Profile header: a cover photo (or a sky with clouds until you add one), a big photo overlapping
+ * Profile header: a cover photo (plain sky blue until you add one), a big photo overlapping
  * it, then name, bio + link, and little tags (area + interests). No page heading.
  */
 export function ProfileHero({
@@ -67,38 +58,7 @@ export function ProfileHero({
             colors={[colors.accent, colors.primarySoft]}
             style={StyleSheet.absoluteFill}
             pointerEvents="none"
-          >
-            <View
-              style={[styles.cloud, { top: insets.top + 50, left: -40, width: 150, height: 60 }]}
-            />
-            <View
-              style={[styles.cloud, { top: insets.top + 24, right: -30, width: 130, height: 54 }]}
-            />
-            <View
-              style={[styles.cloud, { top: insets.top + 130, left: 120, width: 110, height: 44 }]}
-            />
-            <Sticker
-              style={{ left: 36, top: insets.top + 96, transform: [{ rotate: '-10deg' }] }}
-              icon={Sun}
-              tint={colors.sparkleGold}
-            />
-            <Sticker
-              style={{ right: 40, top: insets.top + 70, transform: [{ rotate: '9deg' }] }}
-              icon={Heart}
-              tint={colors.sparkleCoral}
-              filled
-            />
-            <Sparkle
-              size={18}
-              color="sparkleGold"
-              style={{ position: 'absolute', left: '42%', top: insets.top + 40 }}
-            />
-            <Sparkle
-              size={12}
-              color="sparkleCoral"
-              style={{ position: 'absolute', right: '24%', top: insets.top + 150 }}
-            />
-          </LinearGradient>
+          />
         )}
 
         <View style={[styles.settings, { top: insets.top + spacing.xs }]}>
@@ -202,42 +162,8 @@ export function ProfileHero({
   );
 }
 
-/** A white, slightly tilted "sticker" on the empty cover. */
-function Sticker({
-  style,
-  icon: Icon,
-  tint,
-  filled = false,
-}: {
-  style: ViewStyle;
-  icon: LucideIcon;
-  tint: string;
-  filled?: boolean;
-}) {
-  return (
-    <View style={[styles.sticker, shadows.card, style]}>
-      <Icon size={24} color={tint} fill={filled ? tint : 'none'} strokeWidth={2} />
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   cover: { overflow: 'hidden', backgroundColor: colors.primarySoft },
-  cloud: {
-    position: 'absolute',
-    borderRadius: radii.pill,
-    backgroundColor: colors.white,
-    opacity: 0.35,
-  },
-  sticker: {
-    position: 'absolute',
-    width: 52,
-    height: 52,
-    borderRadius: radii.card,
-    backgroundColor: colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   settings: { position: 'absolute', right: layout.screenPadding },
   coverButton: {
     position: 'absolute',
