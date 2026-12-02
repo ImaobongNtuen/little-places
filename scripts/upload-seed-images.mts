@@ -8,7 +8,14 @@ import { createClient } from '@supabase/supabase-js';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-process.loadEnvFile(join(import.meta.dirname, '..', '.env.local'));
+// The URL lives in .env (public), the secret key in .env.local (private).
+for (const f of ['.env', '.env.local']) {
+  try {
+    process.loadEnvFile(join(import.meta.dirname, '..', f));
+  } catch {
+    // A missing file is fine; we check for the values below.
+  }
+}
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

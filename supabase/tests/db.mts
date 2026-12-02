@@ -17,12 +17,8 @@ export async function createTestDb() {
     await db.exec(readFileSync(join(root, 'migrations', file), 'utf8'));
   }
 
-  // Supabase grants table access to these roles by default; RLS then does the real filtering.
-  await db.exec(`
-    grant usage on schema public to anon, authenticated;
-    grant all on all tables in schema public to anon, authenticated;
-    grant execute on all functions in schema public to anon, authenticated;
-  `);
+  // Table access comes from the grants migration (newer Supabase projects don't grant it by
+  // default), so these tests prove the real setup; RLS then does the row filtering.
   return db;
 }
 

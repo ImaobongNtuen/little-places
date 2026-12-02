@@ -182,5 +182,5 @@ npm run format              # auto-format everything
 npm run test:db             # RLS privacy + seed tests on in-memory Postgres (PGlite; no Docker needed)
 npm run db:seed:generate    # regenerate supabase/seed.sql from src/data/seed
 npm run db:seed:images      # upload seed photos to Storage (needs SUPABASE_SERVICE_ROLE_KEY in .env.local)
-npx supabase db push        # apply migrations to the linked project (after `npx supabase link`)
+npx supabase db push --remote   # apply migrations to the linked project (CLI signs in with SUPABASE_ACCESS_TOKEN in .env.local)
 ```
