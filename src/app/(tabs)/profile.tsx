@@ -23,6 +23,8 @@ import {
 } from '@/components/ui/icons';
 import { getActivity } from '@/data/seed/activities';
 import { seedImages } from '@/data/seed/images';
+import { useAuth } from '@/features/auth/AuthContext';
+import { handleProblem, normalizeHandle } from '@/features/auth/handle';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { useThingsDone, type DoneItem } from '@/features/done/ThingsDoneContext';
 import { useJournal } from '@/features/journal/JournalContext';
@@ -70,6 +72,10 @@ export default function ProfileScreen() {
   const [bioOpen, setBioOpen] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
   const [linkDraft, setLinkDraft] = useState('');
+  const [nameDraft, setNameDraft] = useState('');
+  const [handleDraft, setHandleDraft] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+  const auth = useAuth();
   const bio = prefs.bio?.trim() ?? '';
   const bioLink = prefs.bioLink ? normalizeBioLink(prefs.bioLink) : null;
 
@@ -84,16 +90,31 @@ export default function ProfileScreen() {
   const cardWidth = (width - layout.screenPadding * 2 - spacing.sm) / 2;
 
   const editProfile = () => {
+    setNameDraft(auth.profile?.display_name ?? '');
+    setHandleDraft(auth.profile?.handle ?? '');
     setBioDraft(bio);
     setLinkDraft(bioLink ? displayBioLink(bioLink) : '');
     setBioOpen(true);
   };
 
-  const saveProfile = () => {
+  const saveProfile = async () => {
     const link = linkDraft.trim() ? normalizeBioLink(linkDraft) : null;
     if (linkDraft.trim() && !link) {
       toast('That link doesn’t look right. Try something like instagram.com/you');
       return;
+    }
+    if (auth.session) {
+      const problem = handleProblem(handleDraft);
+      if (!nameDraft.trim()) return toast('Add your name');
+      if (problem) return toast(`@handle: ${problem}`);
+      setSavingProfile(true);
+      const res = await auth.saveProfile({
+        display_name: nameDraft.trim(),
+        handle: normalizeHandle(handleDraft),
+        bio: bioDraft.trim() || null,
+      });
+      setSavingProfile(false);
+      if (!res.ok) return toast(res.error);
     }
     updatePrefs({ bio: bioDraft.trim(), bioLink: link ?? '' });
     setBioOpen(false);
@@ -115,7 +136,9 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         <ProfileHero
-          name="Guest"
+          name={auth.profile?.display_name || 'Guest'}
+          handle={auth.profile?.handle ?? null}
+          signedIn={!!auth.session}
           bio={bio}
           bioLink={bioLink}
           area={prefs.area}
@@ -156,6 +179,27 @@ export default function ProfileScreen() {
 
       <Sheet visible={bioOpen} onClose={() => setBioOpen(false)} accessibilityLabel="Edit profile">
         <AppText variant="section">Edit profile</AppText>
+        {auth.session && (
+          <>
+            <TextField
+              label="Name"
+              placeholder="e.g. Ada Obi"
+              value={nameDraft}
+              onChangeText={setNameDraft}
+              maxLength={40}
+              autoCapitalize="words"
+            />
+            <TextField
+              label="@handle"
+              placeholder="e.g. ada.obi"
+              value={handleDraft}
+              onChangeText={(t) => setHandleDraft(normalizeHandle(t))}
+              autoCapitalize="none"
+              autoCorrect={false}
+              maxLength={21}
+            />
+          </>
+        )}
         <TextField
           label="Bio"
           placeholder="e.g. Sunset chaser. Always up for karaoke."
@@ -163,7 +207,7 @@ export default function ProfileScreen() {
           onChangeText={setBioDraft}
           maxLength={BIO_MAX}
           multiline
-          autoFocus
+          autoFocus={!auth.session}
         />
         <AppText variant="meta" color="textSecondary" align="right">
           {bioDraft.length}/{BIO_MAX}
@@ -177,7 +221,12 @@ export default function ProfileScreen() {
           autoCorrect={false}
           keyboardType="url"
         />
-        <Button label="Save" fullWidth onPress={saveProfile} />
+        <Button
+          label={savingProfile ? 'Saving…' : 'Save'}
+          fullWidth
+          disabled={savingProfile}
+          onPress={saveProfile}
+        />
       </Sheet>
     </View>
   );

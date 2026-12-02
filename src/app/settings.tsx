@@ -14,7 +14,8 @@ import {
   Tappable,
   useToast,
 } from '@/components/ui';
-import { Lock, MapPin, Trash2 } from '@/components/ui/icons';
+import { Lock, LogOut, Mail, MapPin, Trash2 } from '@/components/ui/icons';
+import { useAuth } from '@/features/auth/AuthContext';
 import { useThingsDone } from '@/features/done/ThingsDoneContext';
 import { useJournal } from '@/features/journal/JournalContext';
 import { useLists } from '@/features/lists/ListsContext';
@@ -37,6 +38,7 @@ export default function SettingsScreen() {
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const toast = useToast();
+  const auth = useAuth();
 
   const deleteEverything = async () => {
     setDeleting(true);
@@ -61,6 +63,48 @@ export default function SettingsScreen() {
 
   return (
     <Screen withTabBar={false} header={<ScreenHeader left={<BackButton />} title="Settings" />}>
+      <View style={styles.section}>
+        <AppText variant="section">Account</AppText>
+        {auth.session ? (
+          <Card style={styles.account}>
+            <View style={styles.accountRow}>
+              <Mail size={20} color={colors.primaryInk} strokeWidth={layout.iconStroke} />
+              <View style={styles.flex}>
+                <AppText variant="bodyStrong" numberOfLines={1}>
+                  {auth.profile?.display_name || 'Signed in'}
+                  {auth.profile?.handle ? ` · @${auth.profile.handle}` : ''}
+                </AppText>
+                <AppText variant="meta" color="textSecondary" numberOfLines={1}>
+                  {auth.email}
+                </AppText>
+              </View>
+            </View>
+            <Button
+              label="Log out"
+              icon={LogOut}
+              variant="secondary"
+              size="sm"
+              onPress={async () => {
+                await auth.signOut();
+                toast('Logged out. Things on this phone stay here.');
+              }}
+            />
+          </Card>
+        ) : (
+          <>
+            <AppText variant="small" color="textSecondary">
+              Make a free account to keep your lists, plans and memories safe.
+            </AppText>
+            <Button
+              label="Sign up or log in"
+              icon={Mail}
+              fullWidth
+              onPress={() => router.push('/auth')}
+            />
+          </>
+        )}
+      </View>
+
       <View style={styles.section}>
         <AppText variant="section">Your area</AppText>
         <AppText variant="small" color="textSecondary">
@@ -152,6 +196,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   flex: { flex: 1 },
+  account: { gap: spacing.sm },
+  accountRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   privacy: { gap: 6 },
   privacyHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });

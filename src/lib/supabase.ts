@@ -16,6 +16,8 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
+        // Email links come back with a one-time code we swap for a session (safer on mobile).
+        flowType: 'pkce',
       },
     })
   : null;

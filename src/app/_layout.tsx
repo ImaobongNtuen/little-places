@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ToastProvider } from '@/components/ui';
+import { AuthProvider } from '@/features/auth/AuthContext';
 import { SignUpGateProvider } from '@/features/auth/SignUpGate';
 import { ThingsDoneProvider } from '@/features/done/ThingsDoneContext';
 import { JournalProvider } from '@/features/journal/JournalContext';
@@ -33,10 +34,12 @@ export default function RootLayout() {
                 <MyListProvider>
                   <JournalProvider>
                     <ToastProvider>
-                      <SignUpGateProvider>
-                        <StatusBar style="dark" />
-                        {fontsReady && <AppStack />}
-                      </SignUpGateProvider>
+                      <AuthProvider>
+                        <SignUpGateProvider>
+                          <StatusBar style="dark" />
+                          {fontsReady && <AppStack />}
+                        </SignUpGateProvider>
+                      </AuthProvider>
                     </ToastProvider>
                   </JournalProvider>
                 </MyListProvider>

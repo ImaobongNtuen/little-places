@@ -12,6 +12,9 @@ import { displayBioLink } from './bioLink';
 
 type Props = {
   name: string;
+  /** Shown under the name once you have an account. */
+  handle: string | null;
+  signedIn: boolean;
   bio: string;
   bioLink: string | null;
   area: string | null;
@@ -31,6 +34,8 @@ const DOTS = [colors.accent, colors.sparkleCoral, colors.sparkleGold, colors.pri
  */
 export function ProfileHero({
   name,
+  handle,
+  signedIn,
   bio,
   bioLink,
   area,
@@ -88,6 +93,11 @@ export function ProfileHero({
         <AppText style={styles.name} align="center" numberOfLines={1}>
           {name}
         </AppText>
+        {handle && (
+          <AppText variant="bodyStrong" color="textSecondary">
+            @{handle}
+          </AppText>
+        )}
 
         {bio ? (
           <AppText color="textSecondary" align="center" style={styles.bio}>
@@ -152,12 +162,14 @@ export function ProfileHero({
             style={styles.flex}
             onPress={onEditProfile}
           />
-          <Button
-            label="Sign up"
-            size="sm"
-            style={styles.flex}
-            onPress={() => router.push({ pathname: '/soon', params: { title: 'Sign up' } })}
-          />
+          {!signedIn && (
+            <Button
+              label="Sign up"
+              size="sm"
+              style={styles.flex}
+              onPress={() => router.push('/auth')}
+            />
+          )}
         </View>
       </View>
     </View>

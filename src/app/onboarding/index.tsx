@@ -35,7 +35,7 @@ export default function WelcomeScreen() {
         <CarouselDots count={3} index={0} />
         <Button label="Let’s go" fullWidth onPress={() => router.push('/onboarding/interests')} />
         <Tappable
-          onPress={() => router.push({ pathname: '/soon', params: { title: 'Log in' } })}
+          onPress={() => router.push('/auth')}
           accessibilityLabel="I already have an account"
           hitSlop={10}
         >

@@ -6,10 +6,12 @@ import { AppText, Button, LogoMark, Sheet, Tappable } from '@/components/ui';
 import { Mail } from '@/components/ui/icons';
 import { spacing } from '@/theme';
 
+import { useAuth } from './AuthContext';
+
 /**
  * Guests browse freely and are asked to sign up only when they save, plan, log a memory,
- * like, comment or post. Accounts arrive with Supabase (M4); until then "Maybe later"
- * keeps the action on this phone and we don't ask again this session.
+ * like, comment or post. Signed-in people are never asked. "Maybe later" keeps the action
+ * on this phone and we don't ask again this session.
  */
 const GateContext = createContext<(action: () => void) => void>((a) => a());
 
@@ -17,13 +19,17 @@ export function SignUpGateProvider({ children }: { children: ReactNode }) {
   const [visible, setVisible] = useState(false);
   const askedThisSession = useRef(false);
   const pending = useRef<(() => void) | null>(null);
+  const { session } = useAuth();
 
-  const gate = useCallback((action: () => void) => {
-    if (askedThisSession.current) return action();
-    askedThisSession.current = true;
-    pending.current = action;
-    setVisible(true);
-  }, []);
+  const gate = useCallback(
+    (action: () => void) => {
+      if (session || askedThisSession.current) return action();
+      askedThisSession.current = true;
+      pending.current = action;
+      setVisible(true);
+    },
+    [session],
+  );
 
   const close = () => {
     setVisible(false);
@@ -37,7 +43,7 @@ export function SignUpGateProvider({ children }: { children: ReactNode }) {
 
   const signUp = () => {
     close();
-    router.push({ pathname: '/soon', params: { title: 'Sign up' } });
+    router.push('/auth');
   };
 
   return (
@@ -55,7 +61,6 @@ export function SignUpGateProvider({ children }: { children: ReactNode }) {
           </AppText>
         </View>
         <Button label="Continue with email" icon={Mail} fullWidth onPress={signUp} />
-        <Button label="Continue with Google" variant="secondary" fullWidth onPress={signUp} />
         <Tappable onPress={later} accessibilityLabel="Maybe later" style={styles.later}>
           <AppText variant="link" color="primaryInk">
             Maybe later, keep it on this phone

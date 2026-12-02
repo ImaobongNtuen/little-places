@@ -37,6 +37,7 @@ export { default as ListPlus } from 'lucide-react-native/icons/list-plus';
 export { default as LocateFixed } from 'lucide-react-native/icons/locate-fixed';
 export { default as Lock } from 'lucide-react-native/icons/lock';
 export { default as Mail } from 'lucide-react-native/icons/mail';
+export { default as LogOut } from 'lucide-react-native/icons/log-out';
 export { default as MapIcon } from 'lucide-react-native/icons/map';
 export { default as MapPin } from 'lucide-react-native/icons/map-pin';
 export { default as MessageCircle } from 'lucide-react-native/icons/message-circle';
