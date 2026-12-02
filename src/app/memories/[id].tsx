@@ -60,7 +60,7 @@ export default function MemoryScreen() {
           title="That memory’s gone"
           body="It may have been deleted."
           actionLabel="Back to Memories"
-          onAction={() => router.navigate('/memories')}
+          onAction={() => router.navigate('/profile')}
         />
       </Screen>
     );

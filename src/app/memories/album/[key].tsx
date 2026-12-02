@@ -26,7 +26,7 @@ export default function AlbumScreen() {
           title="This album is empty now"
           body="Its memories may have been moved or deleted."
           actionLabel="Back to Memories"
-          onAction={() => router.navigate('/memories')}
+          onAction={() => router.navigate('/profile')}
         />
       </Screen>
     );

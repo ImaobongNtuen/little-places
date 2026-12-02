@@ -14,16 +14,16 @@ closely, and give every other screen the same visual language. **Where the bluep
 Little Places is a **bucket-list app**: find things, put them on lists, make plans with people, finish
 them (with photos → a memory; without → "Things done" on the profile), and see how often you get out.
 
-Docked bottom navigation (4, standard — **not floating**): **Home · Explore · Plan · Memories**. Profile is a
-pushed screen, opened from the avatar (top right).
+Docked bottom navigation (4, standard — **not floating**): **Home · Explore · Plan · Profile**. The avatar
+(top right of Home/Explore) also opens Profile. There is no Memories tab: memories live on the Profile.
 Active tab: navy icon (soft fill) + bold navy label. Inactive: grey outline icon + label.
 
-| Screen   | Top                                                                                             |
-| -------- | ----------------------------------------------------------------------------------------------- |
-| Home     | pale-blue wash, "Where to next?" + tagline + bell + avatar, "Tell me the vibe" pill → On a Whim |
-| Explore  | title + avatar, search, equal-square 3-across grid (only the **@handle**; multi-photo mark)     |
-| Plan     | full-screen map (see below)                                                                     |
-| Memories | title + **notes** (Journal) and **search** icons                                                |
+| Screen  | Top                                                                                             |
+| ------- | ----------------------------------------------------------------------------------------------- |
+| Home    | pale-blue wash, "Where to next?" + tagline + bell + avatar, "Tell me the vibe" pill → On a Whim |
+| Explore | title + avatar, search, equal-square 3-across grid (only the **@handle**; multi-photo mark)     |
+| Plan    | full-screen map (see below)                                                                     |
+| Profile | title + **settings** icon; hero (avatar, area, stats, sign-up), then Memories · Saves · Journal |
 
 Home order: short header (title, bell, avatar) → vibe pill → **this week** (Mon–Sun round dates, today navy,
 gold tick on days you went out) → **Things to do** (a list) → **Curated for you** (a carousel).

@@ -13,7 +13,7 @@ import { Tappable } from './Tappable';
 export function ProfileButton() {
   return (
     <Tappable
-      onPress={() => router.push('/profile')}
+      onPress={() => router.navigate('/profile')}
       accessibilityLabel="Your profile"
       visualSize={40}
     >

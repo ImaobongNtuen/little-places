@@ -44,8 +44,8 @@ export default function FinishPlanScreen() {
         <EmptyState
           title={plan ? 'Already done — look at you go!' : 'This plan’s gone'}
           body="Find it in your memories or under Things done on your profile."
-          actionLabel="Go to Memories"
-          onAction={() => router.replace('/memories')}
+          actionLabel="Go to your profile"
+          onAction={() => router.replace('/profile')}
         />
       </Screen>
     );
@@ -66,13 +66,8 @@ export default function FinishPlanScreen() {
         ? 'Look at you go! Saved as a memory'
         : 'Look at you go! Added to Things done',
     );
-    if (result === 'memory') {
-      router.dismissTo('/memories');
-    } else {
-      // Profile is a pushed screen (not a tab): go back to the tabs, then open it.
-      router.dismissTo('/');
-      router.push('/profile');
-    }
+    // Memories and things done both live on the Profile tab.
+    router.dismissTo('/profile');
   };
 
   return (

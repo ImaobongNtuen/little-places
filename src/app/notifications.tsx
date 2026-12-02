@@ -15,7 +15,7 @@ export default function NotificationsScreen() {
         title="Nothing new yet"
         body="When people like or comment on memories you’ve shared, you’ll see it here."
         actionLabel="Share a memory"
-        onAction={() => router.navigate('/memories')}
+        onAction={() => router.navigate('/profile')}
       />
       <Card>
         <SwitchRow
