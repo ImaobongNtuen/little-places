@@ -5,8 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, layout, spacing } from '@/theme';
 
-import { AppText } from './AppText';
-
 /**
  * Space below scroll content on tab screens. The tab bar is docked (not floating), so the
  * screen already ends above it — this is just breathing room.
@@ -16,8 +14,8 @@ export function useTabBarClearance() {
 }
 
 /**
- * Standard docked bottom navigation: white, hairline top border, icon + label.
- * Active tab = navy icon (softly filled) and bold navy label.
+ * Standard docked bottom navigation: white, hairline top border, icons only (the label is
+ * still read out by screen readers). Active tab = deep blue icon, softly filled.
  */
 export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -61,16 +59,9 @@ export function TabBar({ state, descriptors, emitter, navigateToTab }: BottomTab
           >
             {options.tabBarIcon?.({
               focused,
-              color: focused ? colors.primary : colors.textSecondary,
+              color: focused ? colors.primaryInk : colors.textSecondary,
               size: 24,
             })}
-            <AppText
-              variant={focused ? 'label' : 'meta'}
-              color={focused ? 'primary' : 'textSecondary'}
-              numberOfLines={1}
-            >
-              {label}
-            </AppText>
           </Pressable>
         );
       })}
@@ -88,9 +79,8 @@ const styles = StyleSheet.create({
   },
   item: {
     flex: 1,
-    minHeight: layout.minTouch + 8,
+    minHeight: layout.minTouch + 6,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 2,
   },
 });

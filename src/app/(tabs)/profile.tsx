@@ -1,5 +1,4 @@
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
@@ -12,19 +11,28 @@ import {
   IconButton,
   Screen,
   ScreenHeader,
-  Segmented,
   Sheet,
-  Sparkle,
   Tappable,
   TextField,
   useToast,
 } from '@/components/ui';
-import { ListPlus, Lock, MapPin, NotebookPen, Settings, UserPlus } from '@/components/ui/icons';
+import {
+  Bookmark,
+  LayoutGrid,
+  ListPlus,
+  Lock,
+  MapPin,
+  NotebookPen,
+  Pencil,
+  Settings,
+  type LucideIcon,
+} from '@/components/ui/icons';
 import { getActivity } from '@/data/seed/activities';
 import { seedImages } from '@/data/seed/images';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { useThingsDone } from '@/features/done/ThingsDoneContext';
 import { useJournal } from '@/features/journal/JournalContext';
+import { OutingTag } from '@/features/journal/OutingTag';
 import { useLists } from '@/features/lists/ListsContext';
 import { EmptyMemories } from '@/features/memories/EmptyMemories';
 import { useMemories } from '@/features/memories/MemoriesContext';
@@ -38,23 +46,33 @@ import {
   momentDate,
   type Moment,
 } from '@/features/profile/MomentCard';
-import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
+import { colors, fonts, layout, radii, spacing } from '@/theme';
 
-const TABS = ['Memories', 'Saves', 'Journal'] as const;
-type Tab = (typeof TABS)[number];
+const BIO_MAX = 150;
+
+type Tab = 'memories' | 'saves' | 'journal';
+const TABS: { key: Tab; icon: LucideIcon; label: string }[] = [
+  { key: 'memories', icon: LayoutGrid, label: 'Memories and things done' },
+  { key: 'saves', icon: Bookmark, label: 'Saves' },
+  { key: 'journal', icon: NotebookPen, label: 'Journal (private)' },
+];
 
 /**
- * Your corner of the app: who you are, then Memories (photo memories and things done, as cards),
- * Saves (your lists) and your private Journal. Settings live in the top bar.
+ * Simple, social profile: avatar + counts, name, bio, area. Then three icon tabs: memories and
+ * things done (as cards), saves (lists) and the private journal. Settings live in the top bar.
  */
 export default function ProfileScreen() {
-  const { prefs } = usePrefs();
+  const { prefs, updatePrefs } = usePrefs();
   const { memories } = useMemories();
   const { doneItems } = useThingsDone();
   const { listIds } = useMyList();
   const { lists } = useLists();
   const { width } = useWindowDimensions();
-  const [tab, setTab] = useState<Tab>('Memories');
+  const toast = useToast();
+  const [tab, setTab] = useState<Tab>('memories');
+  const [bioOpen, setBioOpen] = useState(false);
+  const [bioDraft, setBioDraft] = useState('');
+  const bio = prefs.bio?.trim() ?? '';
 
   const moments = useMemo<Moment[]>(
     () =>
@@ -66,6 +84,11 @@ export default function ProfileScreen() {
   );
   const saves = listIds.length + lists.reduce((n, l) => n + l.activityIds.length, 0);
   const cardWidth = (width - layout.screenPadding * 2 - spacing.sm) / 2;
+
+  const editBio = () => {
+    setBioDraft(bio);
+    setBioOpen(true);
+  };
 
   return (
     <Screen
@@ -82,55 +105,110 @@ export default function ProfileScreen() {
         />
       }
     >
-      <LinearGradient colors={[colors.primarySoft, colors.bg]} style={styles.hero}>
-        <View>
-          <Avatar size={92} />
-          <Sparkle size={18} color="sparkleGold" style={styles.sparkleA} />
-          <Sparkle size={11} color="sparkleCoral" style={styles.sparkleB} />
+      <View style={styles.top}>
+        <Avatar size={84} />
+        <View style={styles.stats}>
+          <Stat value={memories.length} label="Memories" onPress={() => setTab('memories')} />
+          <Stat value={doneItems.length} label="Done" onPress={() => setTab('memories')} />
+          <Stat value={saves} label="Saves" onPress={() => setTab('saves')} />
         </View>
+      </View>
+
+      <View style={styles.about}>
         <AppText style={styles.name}>Guest</AppText>
+        {bio ? (
+          <AppText>{bio}</AppText>
+        ) : (
+          <Tappable
+            onPress={editBio}
+            accessibilityLabel="Add a bio"
+            hitSlop={8}
+            style={styles.inline}
+          >
+            <Pencil size={14} color={colors.primaryInk} strokeWidth={2} />
+            <AppText variant="link" color="primaryInk">
+              Add a bio
+            </AppText>
+          </Tappable>
+        )}
         <Tappable
           onPress={() => router.push('/area')}
-          accessibilityRole="link"
           accessibilityLabel={prefs.area ? `Around ${prefs.area}. Change area` : 'Set your area'}
           hitSlop={8}
-          style={styles.area}
+          style={styles.inline}
         >
           <MapPin size={14} color={colors.textSecondary} strokeWidth={layout.iconStroke} />
           <AppText color="textSecondary" numberOfLines={1} style={styles.shrink}>
             {prefs.area ?? 'Set your area'}
           </AppText>
-          {prefs.area && (
-            <AppText variant="link" color="primaryInk">
-              Change
-            </AppText>
-          )}
         </Tappable>
+      </View>
 
-        <View style={styles.stats}>
-          <Stat value={memories.length} label="Memories" onPress={() => setTab('Memories')} />
-          <View style={styles.statDivider} />
-          <Stat value={doneItems.length} label="Done" onPress={() => setTab('Memories')} />
-          <View style={styles.statDivider} />
-          <Stat value={saves} label="Saves" onPress={() => setTab('Saves')} />
-        </View>
-
+      <View style={styles.actions}>
         <Button
-          label="Make a free account"
-          icon={UserPlus}
-          fullWidth
+          label={bio ? 'Edit bio' : 'Add bio'}
+          variant="secondary"
+          size="sm"
+          style={styles.flex}
+          onPress={editBio}
+        />
+        <Button
+          label="Sign up"
+          size="sm"
+          style={styles.flex}
           onPress={() => router.push({ pathname: '/soon', params: { title: 'Sign up' } })}
         />
-        <AppText variant="small" color="textSecondary" align="center">
-          Add friends to plans and memories, and keep everything safe across phones.
+      </View>
+
+      <View style={styles.tabs} accessibilityRole="tablist">
+        {TABS.map((t) => {
+          const active = t.key === tab;
+          return (
+            <Tappable
+              key={t.key}
+              onPress={() => setTab(t.key)}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={t.label}
+              style={[styles.tab, active && styles.tabActive]}
+            >
+              <t.icon
+                size={24}
+                color={active ? colors.primaryInk : colors.textSecondary}
+                strokeWidth={active ? 2.1 : 1.7}
+              />
+            </Tappable>
+          );
+        })}
+      </View>
+
+      {tab === 'memories' && <MemoriesTab moments={moments} cardWidth={cardWidth} />}
+      {tab === 'saves' && <SavesTab cardWidth={cardWidth} />}
+      {tab === 'journal' && <JournalTab />}
+
+      <Sheet visible={bioOpen} onClose={() => setBioOpen(false)} accessibilityLabel="Your bio">
+        <AppText variant="section">Your bio</AppText>
+        <TextField
+          placeholder="e.g. Sunset chaser. Always up for karaoke."
+          value={bioDraft}
+          onChangeText={setBioDraft}
+          maxLength={BIO_MAX}
+          multiline
+          autoFocus
+        />
+        <AppText variant="meta" color="textSecondary" align="right">
+          {bioDraft.length}/{BIO_MAX}
         </AppText>
-      </LinearGradient>
-
-      <Segmented options={[...TABS]} value={tab} onChange={setTab} />
-
-      {tab === 'Memories' && <MemoriesTab moments={moments} cardWidth={cardWidth} />}
-      {tab === 'Saves' && <SavesTab cardWidth={cardWidth} />}
-      {tab === 'Journal' && <JournalTab />}
+        <Button
+          label="Save bio"
+          fullWidth
+          onPress={() => {
+            updatePrefs({ bio: bioDraft.trim() });
+            setBioOpen(false);
+            toast(bioDraft.trim() ? 'Bio saved' : 'Bio removed');
+          }}
+        />
+      </Sheet>
     </Screen>
   );
 }
@@ -148,6 +226,8 @@ function Stat({ value, label, onPress }: { value: number; label: string; onPress
 
 function MemoriesTab({ moments, cardWidth }: { moments: Moment[]; cardWidth: number }) {
   const gate = useSignUpGate();
+  const { entries } = useJournal();
+  const journaled = useMemo(() => new Set(entries.map((e) => e.memoryId)), [entries]);
   const log = () => gate(() => router.push('/memories/new'));
 
   if (moments.length === 0) return <EmptyMemories onStart={log} />;
@@ -160,6 +240,7 @@ function MemoriesTab({ moments, cardWidth }: { moments: Moment[]; cardWidth: num
           <MemoryMomentCard
             key={m.memory.id}
             memory={m.memory}
+            journaled={journaled.has(m.memory.id)}
             width={cardWidth}
             onPress={() => router.push(`/memories/${m.memory.id}`)}
           />
@@ -206,9 +287,9 @@ function SavesTab({ cardWidth }: { cardWidth: number }) {
             key={l.id}
             onPress={() => router.push(l.href)}
             accessibilityLabel={`${l.name}, ${l.ids.length} saved`}
-            style={{ width: cardWidth, gap: 4 }}
+            style={[styles.listCard, { width: cardWidth }]}
           >
-            <View style={[styles.listCover, shadows.card, { height: cardWidth }]}>
+            <View style={[styles.listCover, { height: cardWidth }]}>
               {cover ? (
                 <Image
                   source={seedImages[cover.image]}
@@ -216,7 +297,7 @@ function SavesTab({ cardWidth }: { cardWidth: number }) {
                   contentFit="cover"
                 />
               ) : (
-                <ListPlus size={26} color={colors.dotInactive} strokeWidth={1.6} />
+                <Bookmark size={26} color={colors.dotInactive} strokeWidth={1.6} />
               )}
             </View>
             <AppText variant="cardTitle" numberOfLines={1}>
@@ -269,14 +350,14 @@ function SavesTab({ cardWidth }: { cardWidth: number }) {
 
 function JournalTab() {
   const { entries } = useJournal();
-  const recent = entries.slice(0, 3);
+  const recent = entries.slice(0, 5);
 
   return (
     <View style={styles.journal}>
-      <View style={styles.privateRow}>
+      <View style={styles.inline}>
         <Lock size={14} color={colors.textSecondary} strokeWidth={layout.iconStroke} />
         <AppText variant="small" color="textSecondary">
-          Just for you. Your journal is never shared.
+          Just for you. Tag a note to an outing from any memory.
         </AppText>
       </View>
       {recent.map((e) => (
@@ -285,12 +366,13 @@ function JournalTab() {
             {friendlyDateTime(e.createdAt)}
           </AppText>
           <AppText numberOfLines={3}>{e.body}</AppText>
+          <OutingTag memoryId={e.memoryId} />
         </Card>
       ))}
       <Button
-        label={entries.length ? 'Open your journal' : 'Write your first entry'}
+        label={entries.length ? 'Open your journal' : 'Write your first note'}
         icon={NotebookPen}
-        variant={entries.length ? 'secondary' : 'primary'}
+        variant="secondary"
         fullWidth
         onPress={() => router.push('/journal')}
       />
@@ -299,32 +381,35 @@ function JournalTab() {
 }
 
 const styles = StyleSheet.create({
-  hero: {
-    alignItems: 'center',
-    gap: spacing.xs,
-    padding: spacing.md,
-    paddingTop: spacing.lg,
-    borderRadius: radii.xl,
-  },
-  sparkleA: { position: 'absolute', right: -14, top: 4 },
-  sparkleB: { position: 'absolute', left: -8, bottom: 10 },
-  name: { fontFamily: fonts.display.bold, fontSize: 26, lineHeight: 31, color: colors.text },
-  area: { flexDirection: 'row', alignItems: 'center', gap: 4, maxWidth: '100%' },
-  shrink: { flexShrink: 1 },
-  stats: {
-    flexDirection: 'row',
-    alignSelf: 'stretch',
-    alignItems: 'center',
-    marginVertical: spacing.sm,
-    paddingVertical: spacing.sm,
-    borderRadius: radii.card,
-    backgroundColor: colors.white,
-    ...shadows.card,
-  },
+  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
+  stats: { flex: 1, flexDirection: 'row' },
   stat: { flex: 1, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
   statValue: { fontFamily: fonts.display.bold, fontSize: 22, lineHeight: 27, color: colors.text },
-  statDivider: { width: 1, height: 28, backgroundColor: colors.border },
+  about: { gap: 4, marginTop: -spacing.xs },
+  name: { fontFamily: fonts.display.bold, fontSize: 20, lineHeight: 25, color: colors.text },
+  inline: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
+  shrink: { flexShrink: 1 },
+  actions: { flexDirection: 'row', gap: spacing.xs },
+  flex: { flex: 1 },
+  tabs: {
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
+    marginHorizontal: -layout.screenPadding,
+    marginBottom: -spacing.xs,
+  },
+  tab: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 48,
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+    marginBottom: -1,
+  },
+  tabActive: { borderBottomColor: colors.primaryInk },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  listCard: { gap: 4 },
   listCover: {
     borderRadius: radii.xl,
     overflow: 'hidden',
@@ -342,6 +427,5 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   journal: { gap: spacing.sm },
-  privateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  entry: { gap: 4 },
+  entry: { gap: 6 },
 });

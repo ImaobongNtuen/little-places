@@ -31,6 +31,7 @@ export { default as Info } from 'lucide-react-native/icons/info';
 export { default as Layers } from 'lucide-react-native/icons/layers';
 export { default as Lightbulb } from 'lucide-react-native/icons/lightbulb';
 export { default as List } from 'lucide-react-native/icons/list';
+export { default as LayoutGrid } from 'lucide-react-native/icons/layout-grid';
 export { default as ListPlus } from 'lucide-react-native/icons/list-plus';
 export { default as LocateFixed } from 'lucide-react-native/icons/locate-fixed';
 export { default as Lock } from 'lucide-react-native/icons/lock';

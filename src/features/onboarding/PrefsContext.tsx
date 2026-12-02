@@ -11,6 +11,8 @@ export type Prefs = {
   area: string | null;
   /** Rough centre of that area, to open the map there (missing on older saves). */
   areaCoords?: Coords | null;
+  /** A short line about you, shown on your profile (missing on older saves). */
+  bio?: string;
   /** Off by default. */
   notifications: boolean;
 };
@@ -20,6 +22,7 @@ const DEFAULT_PREFS: Prefs = {
   interests: [],
   area: null,
   areaCoords: null,
+  bio: '',
   notifications: false,
 };
 

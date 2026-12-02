@@ -14,9 +14,9 @@ closely, and give every other screen the same visual language. **Where the bluep
 Little Places is a **bucket-list app**: find things, put them on lists, make plans with people, finish
 them (with photos → a memory; without → "Things done" on the profile), and see how often you get out.
 
-Docked bottom navigation (4, standard — **not floating**): **Home · Explore · Plan · Profile**. The avatar
-(top right of Home/Explore) also opens Profile. There is no Memories tab: memories live on the Profile.
-Active tab: navy icon (soft fill) + bold navy label. Inactive: grey outline icon + label.
+Docked bottom navigation (4, standard — **not floating**): **Home · Explore · Plan · Profile**, **icons only**
+(labels are for screen readers). No avatar in the top bars. There is no Memories tab: memories live on the Profile.
+Active tab: deep blue (`primaryInk`) icon with a soft fill. Inactive: grey outline icon.
 
 | Screen  | Top                                                                                             |
 | ------- | ----------------------------------------------------------------------------------------------- |
@@ -107,6 +107,8 @@ Components (`src/components/ui/`, import from `@/components/ui`): `AppText`, `Ta
 - **Finishing a plan:** with ≥1 photo it becomes a **memory** (with its people); with no photos it becomes a
   **thing done** on the profile. Logging by hand follows the same rule. A memory always has a photo.
 - People can be added to **plans** and **memories** (names/@handles now; real accounts after Supabase).
+- **Journal notes can be tagged to an outing** (a memory): written from the memory page or picked in the
+  Journal. Still private, always.
 - Users make their own **lists** (private); **Curated lists** are editorial.
 - Every list/screen has **loading (skeletons), empty (friendly copy) and error** states.
 - Guests can browse everything. The app asks them to sign up only when they save, plan, log a memory,

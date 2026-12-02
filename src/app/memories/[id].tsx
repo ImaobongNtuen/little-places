@@ -1,5 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 
 import {
   BackButton,
@@ -10,17 +11,23 @@ import {
   ScreenHeader,
   Sheet,
   AppText,
+  Card,
   useToast,
 } from '@/components/ui';
-import { Trash2 } from '@/components/ui/icons';
+import { Lock, NotebookPen, Trash2 } from '@/components/ui/icons';
+import { useJournal } from '@/features/journal/JournalContext';
+import { friendlyDateTime } from '@/features/plan/dates';
 import { useMemories } from '@/features/memories/MemoriesContext';
 import { MemoryForm, type MemoryDraft } from '@/features/memories/MemoryForm';
+import { colors, layout, spacing } from '@/theme';
 
 /** View/edit a memory. Changes save as you go; "Share to Explore" is reversible. */
 export default function MemoryScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { getMemory, updateMemory, removeMemory } = useMemories();
   const memory = id ? getMemory(id) : undefined;
+  const { entries } = useJournal();
+  const notes = entries.filter((e) => e.memoryId === id);
   const toast = useToast();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [draft, setDraft] = useState<MemoryDraft | null>(
@@ -91,6 +98,33 @@ export default function MemoryScreen() {
           setDraft(d);
         }}
       />
+      <View style={styles.journal}>
+        <View style={styles.journalHead}>
+          <AppText variant="section" style={styles.flex}>
+            Private journal
+          </AppText>
+          <Lock size={14} color={colors.textSecondary} strokeWidth={layout.iconStroke} />
+          <AppText variant="meta" color="textSecondary">
+            Only you
+          </AppText>
+        </View>
+        {notes.map((e) => (
+          <Card key={e.id} style={styles.note}>
+            <AppText variant="meta" color="textSecondary">
+              {friendlyDateTime(e.createdAt)}
+            </AppText>
+            <AppText>{e.body}</AppText>
+          </Card>
+        ))}
+        <Button
+          label={notes.length ? 'Add another note' : 'Write about this outing'}
+          icon={NotebookPen}
+          variant="secondary"
+          fullWidth
+          onPress={() => router.push({ pathname: '/journal', params: { memoryId: memory.id } })}
+        />
+      </View>
+
       <Sheet
         visible={confirmOpen}
         onClose={() => setConfirmOpen(false)}
@@ -118,3 +152,10 @@ export default function MemoryScreen() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  journal: { gap: spacing.sm },
+  journalHead: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  flex: { flex: 1 },
+  note: { gap: 4 },
+});

@@ -7,7 +7,6 @@ import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import {
   AppText,
   EmptyState,
-  ProfileButton,
   Screen,
   ScreenHeader,
   SearchBar,
@@ -22,7 +21,7 @@ import { colors, layout } from '@/theme';
 const GAP = 2;
 
 /**
- * Instagram-Explore-style grid: equal squares, three across, edge to edge. Tiles carry only the
+ * Instagram-Explore-style grid: equal 3:4 portrait tiles, three across, edge to edge. Tiles carry only the
  * @handle; posts with more than one photo get a stacked-squares mark, ideas a small sparkle.
  */
 export default function ExploreScreen() {
@@ -32,7 +31,7 @@ export default function ExploreScreen() {
   const feed = useMemo(() => buildFeed(memories), [memories]);
 
   return (
-    <Screen header={<ScreenHeader title="Explore" right={<ProfileButton />} />}>
+    <Screen header={<ScreenHeader title="Explore" />}>
       <SearchBar placeholder="Search ideas and people" onPress={() => router.push('/search')} />
       {feed.length === 0 ? (
         <EmptyState title="Nothing here yet" body="Be the first to share a little adventure." />
@@ -54,7 +53,7 @@ function Tile({ post, size }: { post: FeedPost; size: number }) {
     <Tappable
       onPress={() => router.push(`/post/${post.id}`)}
       accessibilityLabel={`${post.label}, by @${post.handle}${multiple ? `, ${post.images.length} photos` : ''}${idea ? ', an idea from Little Places' : ''}`}
-      style={[styles.tile, { width: size, height: size }]}
+      style={[styles.tile, { width: size, height: (size * 4) / 3 }]}
     >
       {post.image ? (
         <Image
@@ -69,7 +68,7 @@ function Tile({ post, size }: { post: FeedPost; size: number }) {
           <Copy size={18} color={colors.white} strokeWidth={2.2} />
         </View>
       )}
-      <LinearGradient colors={['rgba(13,22,36,0)', 'rgba(13,22,36,0.55)']} style={styles.fade} />
+      <LinearGradient colors={['rgba(13,22,36,0)', 'rgba(13,22,36,0.45)']} style={styles.fade} />
       <View style={styles.handle}>
         <AppText variant="label" color="white" numberOfLines={1} style={styles.handleText}>
           @{post.handle}
@@ -90,7 +89,7 @@ const styles = StyleSheet.create({
   },
   tile: { overflow: 'hidden', backgroundColor: colors.surface },
   multi: { position: 'absolute', top: 8, right: 8 },
-  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%' },
+  fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '30%' },
   handle: {
     position: 'absolute',
     left: 8,

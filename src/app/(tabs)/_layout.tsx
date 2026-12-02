@@ -6,14 +6,14 @@ import { Compass, House, MapIcon, User, type LucideIcon } from '@/components/ui/
 import { usePrefs } from '@/features/onboarding/PrefsContext';
 import { colors } from '@/theme';
 
-/** Active icons are navy with a soft fill and a slightly heavier stroke. */
+/** Icons only. Active = deep blue with a soft fill and a slightly heavier stroke. */
 function tabIcon(Icon: LucideIcon) {
   function TabIcon({ focused }: { focused: boolean }) {
     return (
       <Icon
-        size={24}
-        color={focused ? colors.primary : colors.textSecondary}
-        fill={focused ? colors.primary : 'none'}
+        size={26}
+        color={focused ? colors.primaryInk : colors.textSecondary}
+        fill={focused ? colors.primaryInk : 'none'}
         fillOpacity={focused ? 0.12 : 0}
         strokeWidth={focused ? 2.1 : 1.7}
       />

@@ -1,3 +1,4 @@
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -15,18 +16,28 @@ import {
 } from '@/components/ui';
 import { Lock } from '@/components/ui/icons';
 import { promptForToday, useJournal } from '@/features/journal/JournalContext';
+import { OutingTag } from '@/features/journal/OutingTag';
 import { useMemories } from '@/features/memories/MemoriesContext';
 import { friendlyDateTime } from '@/features/plan/dates';
 import { colors, layout, spacing } from '@/theme';
 
-/** Always private. Never shared, never public. */
+/**
+ * Always private. Never shared, never public. A note can be tagged to the outing (memory) it's
+ * about; opened from a memory, that memory is already tagged.
+ */
 export default function JournalScreen() {
+  const params = useLocalSearchParams<{ memoryId?: string }>();
   const { entries, addEntry } = useJournal();
-  const { memories, getMemory } = useMemories();
+  const { memories } = useMemories();
   const toast = useToast();
   const prompt = promptForToday();
   const [body, setBody] = useState('');
-  const [memoryId, setMemoryId] = useState<string | null>(null);
+  const [memoryId, setMemoryId] = useState<string | null>(params.memoryId ?? null);
+  // The tagged memory always shows first, even if it's older than the recent few.
+  const tagOptions = [
+    ...memories.filter((m) => m.id === memoryId),
+    ...memories.filter((m) => m.id !== memoryId),
+  ].slice(0, 6);
 
   return (
     <Screen withTabBar={false} header={<ScreenHeader left={<BackButton />} title="Journal" />}>
@@ -55,9 +66,9 @@ export default function JournalScreen() {
 
       {memories.length > 0 && (
         <View style={styles.link}>
-          <AppText variant="label">Link a memory (optional)</AppText>
+          <AppText variant="label">Which outing is this about? (optional)</AppText>
           <View style={styles.chips}>
-            {memories.slice(0, 6).map((m) => (
+            {tagOptions.map((m) => (
               <Chip
                 key={m.id}
                 label={m.title}
@@ -78,6 +89,7 @@ export default function JournalScreen() {
           setBody('');
           setMemoryId(null);
           toast('Saved to your journal');
+          if (params.memoryId) router.back();
         }}
       />
 
@@ -93,8 +105,8 @@ export default function JournalScreen() {
             <Card key={e.id} style={styles.entry}>
               <AppText variant="meta" color="textSecondary">
                 {friendlyDateTime(e.createdAt)}
-                {e.memoryId && getMemory(e.memoryId) ? ` · ${getMemory(e.memoryId)!.title}` : ''}
               </AppText>
+              <OutingTag memoryId={e.memoryId} />
               {e.prompt && (
                 <AppText variant="small" color="primaryInk">
                   {e.prompt}

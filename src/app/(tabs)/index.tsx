@@ -9,7 +9,6 @@ import {
   BellButton,
   IconButton,
   LogoMark,
-  ProfileButton,
   SectionHeader,
   Tappable,
   useTabBarClearance,
@@ -59,7 +58,6 @@ export default function HomeScreen() {
               </AppText>
             </View>
             <BellButton />
-            <ProfileButton />
           </View>
 
           <Tappable

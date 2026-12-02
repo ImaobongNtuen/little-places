@@ -3,7 +3,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { StyleSheet, View } from 'react-native';
 
 import { AppText, LogoMark, PeopleStack, Tappable } from '@/components/ui';
-import { Check, Copy, Globe, Plus, Star } from '@/components/ui/icons';
+import { Check, Copy, Globe, NotebookPen, Plus, Star } from '@/components/ui/icons';
 import type { DoneItem } from '@/features/done/ThingsDoneContext';
 import type { Memory } from '@/features/memories/MemoriesContext';
 import { memoryImage } from '@/features/memories/MemoryTile';
@@ -18,8 +18,16 @@ export const momentDate = (m: Moment) =>
 
 type Props = { width: number; onPress: () => void };
 
-/** Photo card: full-bleed photo, soft fade, white title. "Shared" when it's on Explore. */
-export function MemoryMomentCard({ memory, width, onPress }: Props & { memory: Memory }) {
+/**
+ * Photo card: full-bleed photo, soft fade, white title. "Shared" when it's on Explore; a notebook
+ * mark when you've written private journal notes about it.
+ */
+export function MemoryMomentCard({
+  memory,
+  journaled = false,
+  width,
+  onPress,
+}: Props & { memory: Memory; journaled?: boolean }) {
   const img = memoryImage(memory);
   const isPublic = memory.visibility === 'public';
   const photos = memory.photoUris.length;
@@ -58,6 +66,7 @@ export function MemoryMomentCard({ memory, width, onPress }: Props & { memory: M
               strokeWidth={1.6}
             />
           )}
+          {journaled && <NotebookPen size={16} color={colors.white} strokeWidth={2.2} />}
           {photos > 1 && <Copy size={16} color={colors.white} strokeWidth={2.2} />}
         </View>
       </View>
