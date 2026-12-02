@@ -13,6 +13,10 @@ export type Prefs = {
   areaCoords?: Coords | null;
   /** A short line about you, shown on your profile (missing on older saves). */
   bio?: string;
+  /** One link shown under the bio (https only). */
+  bioLink?: string;
+  /** Profile cover photo, picked by the user (a local file until Storage is wired up). */
+  coverUri?: string | null;
   /** Off by default. */
   notifications: boolean;
 };

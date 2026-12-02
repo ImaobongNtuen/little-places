@@ -11,7 +11,7 @@ export type PickResult =
  * Asks for photo access only now (when the user tapped "add photo"), then shrinks the
  * picture to ~1080px wide JPEG so uploads stay light on Lagos mobile data.
  */
-export async function pickAndCompressPhoto(): Promise<PickResult> {
+export async function pickAndCompressPhoto(aspect: [number, number] = [4, 5]): Promise<PickResult> {
   try {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) return { status: 'denied' };
@@ -19,7 +19,7 @@ export async function pickAndCompressPhoto(): Promise<PickResult> {
     const picked = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
-      aspect: [4, 5],
+      aspect,
       quality: 1,
     });
     const asset = picked.canceled ? undefined : picked.assets[0];

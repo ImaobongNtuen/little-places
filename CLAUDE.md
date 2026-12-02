@@ -18,12 +18,12 @@ Docked bottom navigation (4, standard — **not floating**): **Home · Explore �
 (labels are for screen readers). No avatar in the top bars. There is no Memories tab: memories live on the Profile.
 Active tab: deep blue (`primaryInk`) icon with a soft fill. Inactive: grey outline icon.
 
-| Screen  | Top                                                                                        |
-| ------- | ------------------------------------------------------------------------------------------ |
-| Home    | pale-blue wash, "Where to next?" + tagline + bell, "Tell me the vibe" pill → On a Whim     |
-| Explore | title, search, 3:4 portrait 3-across grid (only the **@handle**; multi-photo mark)         |
-| Plan    | full-screen map (see below)                                                                |
-| Profile | sky-blue hero (clouds, stickers, big photo), name, counts, bio, tag pills; icon tabs below |
+| Screen  | Top                                                                                                                            |
+| ------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| Home    | pale-blue wash, "Where to next?" + tagline + bell, "Tell me the vibe" pill → On a Whim                                         |
+| Explore | title, search, 3:4 portrait 3-across grid (only the **@handle**; multi-photo mark)                                             |
+| Plan    | full-screen map (see below)                                                                                                    |
+| Profile | cover photo (sky until set) + big photo, name, bio + one link, tag pills; no heading; icon tabs below (journal = sticky notes) |
 
 Home order: short header (title, tagline, bell) → vibe pill → **this week** (Mon–Sun round dates, today navy,
 gold tick on days you went out) → **Things to do** (a list) → **Curated for you** (a carousel).

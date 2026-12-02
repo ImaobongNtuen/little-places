@@ -6,7 +6,6 @@ import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import {
   AppText,
   Button,
-  Card,
   Sheet,
   Tappable,
   TextField,
@@ -26,7 +25,7 @@ import { seedImages } from '@/data/seed/images';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
 import { useThingsDone } from '@/features/done/ThingsDoneContext';
 import { useJournal } from '@/features/journal/JournalContext';
-import { OutingTag } from '@/features/journal/OutingTag';
+import { NoteCard } from '@/features/journal/NoteCard';
 import { useLists } from '@/features/lists/ListsContext';
 import { EmptyMemories } from '@/features/memories/EmptyMemories';
 import { useMemories } from '@/features/memories/MemoriesContext';
@@ -40,7 +39,9 @@ import {
   momentDate,
   type Moment,
 } from '@/features/profile/MomentCard';
+import { displayBioLink, normalizeBioLink } from '@/features/profile/bioLink';
 import { ProfileHero } from '@/features/profile/ProfileHero';
+import { pickAndCompressPhoto } from '@/lib/photos';
 import { colors, layout, radii, spacing } from '@/theme';
 
 const BIO_MAX = 150;
@@ -53,22 +54,23 @@ const TABS: { key: Tab; icon: LucideIcon; label: string }[] = [
 ];
 
 /**
- * Social profile: a sky-blue header (stickers, big photo, name, counts, bio, tags), then three
- * icon tabs: memories and things done (as cards), saves (lists) and the private journal.
+ * Social profile: cover photo + big photo, name, bio (with one link) and tags; then three icon
+ * tabs: memories and things done (as cards), saves (lists) and the private journal (sticky notes).
  */
 export default function ProfileScreen() {
   const { prefs, updatePrefs } = usePrefs();
   const { memories } = useMemories();
   const { doneItems } = useThingsDone();
-  const { listIds } = useMyList();
-  const { lists } = useLists();
   const { width } = useWindowDimensions();
   const bottom = useTabBarClearance();
   const toast = useToast();
+  const gate = useSignUpGate();
   const [tab, setTab] = useState<Tab>('memories');
   const [bioOpen, setBioOpen] = useState(false);
   const [bioDraft, setBioDraft] = useState('');
+  const [linkDraft, setLinkDraft] = useState('');
   const bio = prefs.bio?.trim() ?? '';
+  const bioLink = prefs.bioLink ? normalizeBioLink(prefs.bioLink) : null;
 
   const moments = useMemo<Moment[]>(
     () =>
@@ -78,13 +80,32 @@ export default function ProfileScreen() {
       ].sort((a, b) => momentDate(b).localeCompare(momentDate(a))),
     [memories, doneItems],
   );
-  const saves = listIds.length + lists.reduce((n, l) => n + l.activityIds.length, 0);
   const cardWidth = (width - layout.screenPadding * 2 - spacing.sm) / 2;
 
-  const editBio = () => {
+  const editProfile = () => {
     setBioDraft(bio);
+    setLinkDraft(bioLink ? displayBioLink(bioLink) : '');
     setBioOpen(true);
   };
+
+  const saveProfile = () => {
+    const link = linkDraft.trim() ? normalizeBioLink(linkDraft) : null;
+    if (linkDraft.trim() && !link) {
+      toast('That link doesn’t look right. Try something like instagram.com/you');
+      return;
+    }
+    updatePrefs({ bio: bioDraft.trim(), bioLink: link ?? '' });
+    setBioOpen(false);
+    toast('Profile saved');
+  };
+
+  const changeCover = () =>
+    gate(async () => {
+      const result = await pickAndCompressPhoto([16, 9]);
+      if (result.status === 'picked') updatePrefs({ coverUri: result.uri });
+      else if (result.status === 'denied') toast('Allow photo access in Settings to add a cover');
+      else if (result.status === 'error') toast('Couldn’t add that photo. Try another?');
+    });
 
   return (
     <View style={styles.root}>
@@ -95,14 +116,12 @@ export default function ProfileScreen() {
         <ProfileHero
           name="Guest"
           bio={bio}
+          bioLink={bioLink}
           area={prefs.area}
           interests={prefs.interests}
-          counts={[
-            { value: memories.length, label: 'Memories', onPress: () => setTab('memories') },
-            { value: doneItems.length, label: 'Done', onPress: () => setTab('memories') },
-            { value: saves, label: 'Saves', onPress: () => setTab('saves') },
-          ]}
-          onEditBio={editBio}
+          coverUri={prefs.coverUri ?? null}
+          onEditProfile={editProfile}
+          onChangeCover={changeCover}
         />
 
         <View style={styles.body}>
@@ -130,13 +149,14 @@ export default function ProfileScreen() {
 
           {tab === 'memories' && <MemoriesTab moments={moments} cardWidth={cardWidth} />}
           {tab === 'saves' && <SavesTab cardWidth={cardWidth} />}
-          {tab === 'journal' && <JournalTab />}
+          {tab === 'journal' && <JournalTab cardWidth={cardWidth} />}
         </View>
       </ScrollView>
 
-      <Sheet visible={bioOpen} onClose={() => setBioOpen(false)} accessibilityLabel="Your bio">
-        <AppText variant="section">Your bio</AppText>
+      <Sheet visible={bioOpen} onClose={() => setBioOpen(false)} accessibilityLabel="Edit profile">
+        <AppText variant="section">Edit profile</AppText>
         <TextField
+          label="Bio"
           placeholder="e.g. Sunset chaser. Always up for karaoke."
           value={bioDraft}
           onChangeText={setBioDraft}
@@ -147,15 +167,16 @@ export default function ProfileScreen() {
         <AppText variant="meta" color="textSecondary" align="right">
           {bioDraft.length}/{BIO_MAX}
         </AppText>
-        <Button
-          label="Save bio"
-          fullWidth
-          onPress={() => {
-            updatePrefs({ bio: bioDraft.trim() });
-            setBioOpen(false);
-            toast(bioDraft.trim() ? 'Bio saved' : 'Bio removed');
-          }}
+        <TextField
+          label="Link (optional)"
+          placeholder="e.g. instagram.com/you"
+          value={linkDraft}
+          onChangeText={setLinkDraft}
+          autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="url"
         />
+        <Button label="Save" fullWidth onPress={saveProfile} />
       </Sheet>
     </View>
   );
@@ -285,9 +306,9 @@ function SavesTab({ cardWidth }: { cardWidth: number }) {
   );
 }
 
-function JournalTab() {
+function JournalTab({ cardWidth }: { cardWidth: number }) {
   const { entries } = useJournal();
-  const recent = entries.slice(0, 5);
+  const { getMemory } = useMemories();
 
   return (
     <View style={styles.journal}>
@@ -297,19 +318,28 @@ function JournalTab() {
           Just for you. Tag a note to an outing from any memory.
         </AppText>
       </View>
-      {recent.map((e) => (
-        <Card key={e.id} style={styles.entry}>
-          <AppText variant="meta" color="textSecondary">
-            {friendlyDateTime(e.createdAt)}
-          </AppText>
-          <AppText numberOfLines={3}>{e.body}</AppText>
-          <OutingTag memoryId={e.memoryId} />
-        </Card>
-      ))}
+      <View style={styles.grid}>
+        {entries.map((e, i) => {
+          const outing = e.memoryId ? getMemory(e.memoryId) : undefined;
+          return (
+            <NoteCard
+              key={e.id}
+              label={friendlyDateTime(e.createdAt)}
+              title={outing?.title ?? e.prompt ?? 'A little note'}
+              body={e.body}
+              tone={i}
+              width={cardWidth}
+              onPress={() =>
+                outing ? router.push(`/memories/${outing.id}`) : router.push('/journal')
+              }
+            />
+          );
+        })}
+      </View>
       <Button
-        label={entries.length ? 'Open your journal' : 'Write your first note'}
+        label={entries.length ? 'Write a note' : 'Write your first note'}
         icon={NotebookPen}
-        variant="secondary"
+        variant={entries.length ? 'secondary' : 'primary'}
         fullWidth
         onPress={() => router.push('/journal')}
       />
@@ -357,5 +387,4 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   journal: { gap: spacing.sm },
-  entry: { gap: 6 },
 });
