@@ -1,19 +1,16 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 
 import {
   AppText,
-  Avatar,
   Button,
   Card,
-  IconButton,
-  Screen,
-  ScreenHeader,
   Sheet,
   Tappable,
   TextField,
+  useTabBarClearance,
   useToast,
 } from '@/components/ui';
 import {
@@ -21,10 +18,7 @@ import {
   LayoutGrid,
   ListPlus,
   Lock,
-  MapPin,
   NotebookPen,
-  Pencil,
-  Settings,
   type LucideIcon,
 } from '@/components/ui/icons';
 import { getActivity } from '@/data/seed/activities';
@@ -46,7 +40,8 @@ import {
   momentDate,
   type Moment,
 } from '@/features/profile/MomentCard';
-import { colors, fonts, layout, radii, spacing } from '@/theme';
+import { ProfileHero } from '@/features/profile/ProfileHero';
+import { colors, layout, radii, spacing } from '@/theme';
 
 const BIO_MAX = 150;
 
@@ -58,8 +53,8 @@ const TABS: { key: Tab; icon: LucideIcon; label: string }[] = [
 ];
 
 /**
- * Simple, social profile: avatar + counts, name, bio, area. Then three icon tabs: memories and
- * things done (as cards), saves (lists) and the private journal. Settings live in the top bar.
+ * Social profile: a sky-blue header (stickers, big photo, name, counts, bio, tags), then three
+ * icon tabs: memories and things done (as cards), saves (lists) and the private journal.
  */
 export default function ProfileScreen() {
   const { prefs, updatePrefs } = usePrefs();
@@ -68,6 +63,7 @@ export default function ProfileScreen() {
   const { listIds } = useMyList();
   const { lists } = useLists();
   const { width } = useWindowDimensions();
+  const bottom = useTabBarClearance();
   const toast = useToast();
   const [tab, setTab] = useState<Tab>('memories');
   const [bioOpen, setBioOpen] = useState(false);
@@ -91,100 +87,52 @@ export default function ProfileScreen() {
   };
 
   return (
-    <Screen
-      header={
-        <ScreenHeader
-          title="Profile"
-          right={
-            <IconButton
-              icon={Settings}
-              accessibilityLabel="Settings and privacy"
-              onPress={() => router.push('/settings')}
-            />
-          }
+    <View style={styles.root}>
+      <ScrollView
+        contentContainerStyle={{ paddingBottom: bottom }}
+        showsVerticalScrollIndicator={false}
+      >
+        <ProfileHero
+          name="Guest"
+          bio={bio}
+          area={prefs.area}
+          interests={prefs.interests}
+          counts={[
+            { value: memories.length, label: 'Memories', onPress: () => setTab('memories') },
+            { value: doneItems.length, label: 'Done', onPress: () => setTab('memories') },
+            { value: saves, label: 'Saves', onPress: () => setTab('saves') },
+          ]}
+          onEditBio={editBio}
         />
-      }
-    >
-      <View style={styles.top}>
-        <Avatar size={84} />
-        <View style={styles.stats}>
-          <Stat value={memories.length} label="Memories" onPress={() => setTab('memories')} />
-          <Stat value={doneItems.length} label="Done" onPress={() => setTab('memories')} />
-          <Stat value={saves} label="Saves" onPress={() => setTab('saves')} />
+
+        <View style={styles.body}>
+          <View style={styles.tabs} accessibilityRole="tablist">
+            {TABS.map((t) => {
+              const active = t.key === tab;
+              return (
+                <Tappable
+                  key={t.key}
+                  onPress={() => setTab(t.key)}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: active }}
+                  accessibilityLabel={t.label}
+                  style={[styles.tab, active && styles.tabActive]}
+                >
+                  <t.icon
+                    size={24}
+                    color={active ? colors.primaryInk : colors.textSecondary}
+                    strokeWidth={active ? 2.1 : 1.7}
+                  />
+                </Tappable>
+              );
+            })}
+          </View>
+
+          {tab === 'memories' && <MemoriesTab moments={moments} cardWidth={cardWidth} />}
+          {tab === 'saves' && <SavesTab cardWidth={cardWidth} />}
+          {tab === 'journal' && <JournalTab />}
         </View>
-      </View>
-
-      <View style={styles.about}>
-        <AppText style={styles.name}>Guest</AppText>
-        {bio ? (
-          <AppText>{bio}</AppText>
-        ) : (
-          <Tappable
-            onPress={editBio}
-            accessibilityLabel="Add a bio"
-            hitSlop={8}
-            style={styles.inline}
-          >
-            <Pencil size={14} color={colors.primaryInk} strokeWidth={2} />
-            <AppText variant="link" color="primaryInk">
-              Add a bio
-            </AppText>
-          </Tappable>
-        )}
-        <Tappable
-          onPress={() => router.push('/area')}
-          accessibilityLabel={prefs.area ? `Around ${prefs.area}. Change area` : 'Set your area'}
-          hitSlop={8}
-          style={styles.inline}
-        >
-          <MapPin size={14} color={colors.textSecondary} strokeWidth={layout.iconStroke} />
-          <AppText color="textSecondary" numberOfLines={1} style={styles.shrink}>
-            {prefs.area ?? 'Set your area'}
-          </AppText>
-        </Tappable>
-      </View>
-
-      <View style={styles.actions}>
-        <Button
-          label={bio ? 'Edit bio' : 'Add bio'}
-          variant="secondary"
-          size="sm"
-          style={styles.flex}
-          onPress={editBio}
-        />
-        <Button
-          label="Sign up"
-          size="sm"
-          style={styles.flex}
-          onPress={() => router.push({ pathname: '/soon', params: { title: 'Sign up' } })}
-        />
-      </View>
-
-      <View style={styles.tabs} accessibilityRole="tablist">
-        {TABS.map((t) => {
-          const active = t.key === tab;
-          return (
-            <Tappable
-              key={t.key}
-              onPress={() => setTab(t.key)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: active }}
-              accessibilityLabel={t.label}
-              style={[styles.tab, active && styles.tabActive]}
-            >
-              <t.icon
-                size={24}
-                color={active ? colors.primaryInk : colors.textSecondary}
-                strokeWidth={active ? 2.1 : 1.7}
-              />
-            </Tappable>
-          );
-        })}
-      </View>
-
-      {tab === 'memories' && <MemoriesTab moments={moments} cardWidth={cardWidth} />}
-      {tab === 'saves' && <SavesTab cardWidth={cardWidth} />}
-      {tab === 'journal' && <JournalTab />}
+      </ScrollView>
 
       <Sheet visible={bioOpen} onClose={() => setBioOpen(false)} accessibilityLabel="Your bio">
         <AppText variant="section">Your bio</AppText>
@@ -209,18 +157,7 @@ export default function ProfileScreen() {
           }}
         />
       </Sheet>
-    </Screen>
-  );
-}
-
-function Stat({ value, label, onPress }: { value: number; label: string; onPress: () => void }) {
-  return (
-    <Tappable onPress={onPress} accessibilityLabel={`${value} ${label}`} style={styles.stat}>
-      <AppText style={styles.statValue}>{value}</AppText>
-      <AppText variant="meta" color="textSecondary">
-        {label}
-      </AppText>
-    </Tappable>
+    </View>
   );
 }
 
@@ -381,16 +318,9 @@ function JournalTab() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: spacing.lg },
-  stats: { flex: 1, flexDirection: 'row' },
-  stat: { flex: 1, alignItems: 'center', minHeight: 44, justifyContent: 'center' },
-  statValue: { fontFamily: fonts.display.bold, fontSize: 22, lineHeight: 27, color: colors.text },
-  about: { gap: 4, marginTop: -spacing.xs },
-  name: { fontFamily: fonts.display.bold, fontSize: 20, lineHeight: 25, color: colors.text },
+  root: { flex: 1, backgroundColor: colors.bg },
+  body: { paddingHorizontal: layout.screenPadding, gap: spacing.md },
   inline: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start' },
-  shrink: { flexShrink: 1 },
-  actions: { flexDirection: 'row', gap: spacing.xs },
-  flex: { flex: 1 },
   tabs: {
     flexDirection: 'row',
     borderBottomWidth: 1,
