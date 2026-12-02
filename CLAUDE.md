@@ -14,7 +14,7 @@ closely, and give every other screen the same visual language. **Where the bluep
 Little Places is a **bucket-list app**: find things, put them on lists, make plans with people, finish
 them (with photos → a memory; without → "Things done" on the profile), and see how often you get out.
 
-Docked bottom navigation (4, standard — **not floating**): **Home · Explore · Plan · Profile**, **icons only**
+Docked bottom navigation (4, standard — **not floating**): **Home · Explore · Plans · Profile**, **icons only**
 (labels are for screen readers). No avatar in the top bars. There is no Memories tab: memories live on the Profile.
 Active tab: deep blue (`primaryInk`) icon with a soft fill. Inactive: grey outline icon.
 
@@ -22,13 +22,13 @@ Active tab: deep blue (`primaryInk`) icon with a soft fill. Inactive: grey outli
 | ------- | ------------------------------------------------------------------------------------------------------------------------------ |
 | Home    | pale-blue wash, "Where to next?" + tagline + bell, "Tell me the vibe" pill → On a Whim                                         |
 | Explore | title, search, 3:4 portrait 3-across grid (only the **@handle**; multi-photo mark)                                             |
-| Plan    | full-screen map (see below)                                                                                                    |
+| Plans   | title + map button + navy **+**; plan cards or empty state                                                                     |
 | Profile | cover photo (sky until set) + big photo, name, bio + one link, tag pills; no heading; icon tabs below (journal = sticky notes) |
 
 Home order: short header (title, tagline, bell) → vibe pill → **this week** (Mon–Sun round dates, today navy,
 gold tick on days you went out) → **Things to do** (a list) → **Curated for you** (a carousel).
 
-**Plan tab = map** (Apple/Google POIs filtered to fun categories — the provider's labels, not our listings), search + one-time locate button, bottom sheet (no chips): idea photos, "Surprise me" → On a Whim, Make a plan, Your plans (`/plans`).
+**Plans tab** = a full page of saved plans as photo cards (Coming up, Someday) or an empty state; **+** in the top bar starts a plan; a map button opens `/map` (Apple/Google POIs filtered to fun categories, search, one-time locate, Surprise me / Make a plan sheet).
 
 Pushed screens: Activity detail, Post detail (photo hero + curved sheet + "Add to my plans"), On a Whim,
 plans/[id] (people, stops), plans/[id]/done (finish), area (type or locate once), lists/[id], My List, Journal, Settings, Onboarding,

@@ -40,7 +40,7 @@ export default function PlanDetailScreen() {
           title="This plan’s gone"
           body="It may have been deleted."
           actionLabel="Your plans"
-          onAction={() => router.replace('/plans')}
+          onAction={() => router.replace('/plan')}
         />
       </Screen>
     );

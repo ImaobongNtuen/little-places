@@ -1,212 +1,146 @@
-import { Image } from 'expo-image';
-import * as Location from 'expo-location';
 import { router } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
-import MapView, { type MapStyleElement } from 'react-native-maps';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, IconButton, SearchBar, Tappable, useToast } from '@/components/ui';
-import { Dice5, List, LocateFixed, Plus } from '@/components/ui/icons';
-import { activities } from '@/data/seed/activities';
-import { seedImages } from '@/data/seed/images';
+import { AppText, Button, IconButton, Screen, ScreenHeader, Tappable } from '@/components/ui';
+import { CalendarDays, Compass, MapIcon, Plus } from '@/components/ui/icons';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
-import { usePrefs } from '@/features/onboarding/PrefsContext';
-import { regionForArea } from '@/features/plan/areas';
+import { PlanCard } from '@/features/plan/PlanCard';
 import { usePlans } from '@/features/plan/PlansContext';
-import { colors, layout, radii, shadows, spacing } from '@/theme';
+import { colors, radii, spacing } from '@/theme';
 
 /**
- * Apple Maps (iOS) shows its own real points of interest; we filter them to the fun stuff.
- * These are the map provider's labels, not Little Places recommendations — our own pins
- * will only ever be places the team has verified.
+ * Plans tab: your saved plans as photo cards (coming up, then someday), or a friendly empty
+ * state. The + in the top bar starts a new plan; the map lives one tap away.
  */
-const FUN_PLACES = [
-  'park',
-  'nationalPark',
-  'beach',
-  'cafe',
-  'bakery',
-  'foodMarket',
-  'museum',
-  'theater',
-  'movieTheater',
-  'musicVenue',
-  'nightlife',
-  'amusementPark',
-  'aquarium',
-  'zoo',
-  'bowling',
-  'miniGolf',
-  'goKart',
-  'marina',
-  'landmark',
-  'library',
-] as const;
-
-// Google Maps (Android): hide the dull POIs so parks, food and attractions stand out.
-const ANDROID_STYLE: MapStyleElement[] = [
-  { featureType: 'poi.business', stylers: [{ visibility: 'simplified' }] },
-  { featureType: 'poi.medical', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.government', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.school', stylers: [{ visibility: 'off' }] },
-  { featureType: 'poi.place_of_worship', stylers: [{ visibility: 'off' }] },
-  { featureType: 'transit', stylers: [{ visibility: 'off' }] },
-];
-
-export default function PlanMapScreen() {
-  const insets = useSafeAreaInsets();
-  const bottom = spacing.md;
-  const { prefs } = usePrefs();
+export default function PlansScreen() {
   const { plans } = usePlans();
   const gate = useSignUpGate();
-  const toast = useToast();
-  const mapRef = useRef<MapView>(null);
-  const [locating, setLocating] = useState(false);
-  const [showMe, setShowMe] = useState(false);
+  const newPlan = () => gate(() => router.push('/plan/new'));
 
-  const initialRegion = useMemo(() => regionForArea(prefs), [prefs]);
-  const ideas = useMemo(
-    () => activities.filter((a) => a.status === 'published' && a.setting !== 'indoor').slice(0, 6),
-    [],
-  );
-  const upcoming = plans.filter((p) => p.status === 'planned').length;
-
-  // Location is optional and one-off: asked only when tapped, never tracked.
-  const locateOnce = async () => {
-    setLocating(true);
-    try {
-      const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) {
-        toast('No problem — type your area in Settings instead');
-        return;
-      }
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setShowMe(true);
-      mapRef.current?.animateToRegion(
-        {
-          latitude: pos.coords.latitude,
-          longitude: pos.coords.longitude,
-          latitudeDelta: 0.02,
-          longitudeDelta: 0.02,
-        },
-        500,
-      );
-    } catch {
-      toast('Couldn’t find you just now. Try again?');
-    } finally {
-      setLocating(false);
-    }
-  };
+  const active = plans.filter((p) => p.status === 'planned');
+  const dated = active
+    .filter((p) => p.date !== null)
+    .sort((a, b) => `${a.date} ${a.time ?? ''}`.localeCompare(`${b.date} ${b.time ?? ''}`));
+  const someday = active.filter((p) => p.date === null);
 
   return (
-    <View style={styles.root}>
-      <MapView
-        ref={mapRef}
-        style={StyleSheet.absoluteFill}
-        initialRegion={initialRegion}
-        showsUserLocation={showMe}
-        showsCompass={false}
-        toolbarEnabled={false}
-        pointsOfInterestFilter={[...FUN_PLACES]}
-        customMapStyle={ANDROID_STYLE}
-        mapPadding={{ top: insets.top + 60, right: 0, bottom: 320, left: 0 }}
-        accessibilityLabel="Map of fun places around you"
-      />
-
-      <View style={[styles.top, { paddingTop: insets.top + spacing.xs }]}>
-        <View style={styles.search}>
-          <SearchBar placeholder="Search places and ideas" onPress={() => router.push('/search')} />
-        </View>
-        <IconButton
-          icon={LocateFixed}
-          appearance="float"
-          size={46}
-          active={showMe}
-          accessibilityLabel={locating ? 'Finding you' : 'Show where I am (one time)'}
-          onPress={locateOnce}
+    <Screen
+      header={
+        <ScreenHeader
+          title="Plans"
+          right={
+            <View style={styles.headerRight}>
+              <IconButton
+                icon={MapIcon}
+                accessibilityLabel="See places on the map"
+                onPress={() => router.push('/map')}
+              />
+              <Tappable
+                onPress={newPlan}
+                accessibilityLabel="New plan"
+                visualSize={40}
+                style={styles.plus}
+              >
+                <Plus size={22} color={colors.white} strokeWidth={2.4} />
+              </Tappable>
+            </View>
+          }
         />
-      </View>
-
-      <View style={[styles.sheet, shadows.float, { bottom }]}>
-        <AppText variant="title" style={styles.title}>
-          Plan something from here
-        </AppText>
-        <AppText color="textSecondary" align="center">
-          Pick an idea or let us surprise you — we’ll fit in a little gem or two.
-        </AppText>
-
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.ideas}
-        >
-          {ideas.map((a) => (
+      }
+    >
+      {active.length === 0 ? (
+        <View style={styles.empty}>
+          <View style={styles.emptyIcon}>
+            <CalendarDays size={36} color={colors.primaryInk} strokeWidth={1.6} />
+          </View>
+          <AppText variant="section" align="center">
+            No plans yet
+          </AppText>
+          <AppText color="textSecondary" align="center">
+            Pick something fun, add your people, and we’ll keep it here until you go.
+          </AppText>
+          <Button label="Make a plan" icon={Plus} onPress={newPlan} style={styles.emptyButton} />
+          <View style={styles.emptyLinks}>
             <Tappable
-              key={a.id}
-              onPress={() => router.push(`/activity/${a.id}`)}
-              accessibilityLabel={a.title}
-              style={styles.idea}
+              onPress={() => router.navigate('/explore')}
+              accessibilityRole="link"
+              accessibilityLabel="Browse ideas"
+              hitSlop={8}
+              style={styles.link}
             >
-              <Image source={seedImages[a.image]} style={styles.ideaImg} contentFit="cover" />
+              <Compass size={16} color={colors.primaryInk} strokeWidth={2} />
+              <AppText variant="link" color="primaryInk">
+                Browse ideas
+              </AppText>
             </Tappable>
-          ))}
-        </ScrollView>
-
-        <Button label="Surprise me" icon={Dice5} fullWidth onPress={() => router.push('/whim')} />
-        <View style={styles.links}>
-          <Tappable
-            onPress={() => gate(() => router.push('/plan/new'))}
-            accessibilityLabel="Make a plan"
-            hitSlop={10}
-            style={styles.link}
-          >
-            <Plus size={16} color={colors.primaryInk} strokeWidth={2.2} />
-            <AppText variant="link" color="primaryInk">
-              Make a plan
-            </AppText>
-          </Tappable>
-          <Tappable
-            onPress={() => router.push('/plans')}
-            accessibilityLabel="Your plans"
-            hitSlop={10}
-            style={styles.link}
-          >
-            <List size={16} color={colors.primaryInk} strokeWidth={2.2} />
-            <AppText variant="link" color="primaryInk">
-              {upcoming ? `Your plans (${upcoming})` : 'Your plans'}
-            </AppText>
-          </Tappable>
+            <Tappable
+              onPress={() => router.push('/map')}
+              accessibilityRole="link"
+              accessibilityLabel="See places on the map"
+              hitSlop={8}
+              style={styles.link}
+            >
+              <MapIcon size={16} color={colors.primaryInk} strokeWidth={2} />
+              <AppText variant="link" color="primaryInk">
+                See the map
+              </AppText>
+            </Tappable>
+          </View>
         </View>
-      </View>
-    </View>
+      ) : (
+        <>
+          {dated.length > 0 && (
+            <View style={styles.section}>
+              <AppText variant="section">Coming up</AppText>
+              {dated.map((p) => (
+                <PlanCard key={p.id} plan={p} />
+              ))}
+            </View>
+          )}
+          {someday.length > 0 && (
+            <View style={styles.section}>
+              <AppText variant="section">Someday</AppText>
+              <AppText variant="small" color="textSecondary">
+                No date yet, no pressure.
+              </AppText>
+              {someday.map((p) => (
+                <PlanCard key={p.id} plan={p} />
+              ))}
+            </View>
+          )}
+        </>
+      )}
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.primarySoft },
-  top: {
-    position: 'absolute',
-    left: layout.screenPadding,
-    right: layout.screenPadding,
-    flexDirection: 'row',
+  headerRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  plus: {
+    width: 40,
+    height: 40,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  section: { gap: spacing.sm },
+  empty: {
     alignItems: 'center',
     gap: spacing.xs,
+    paddingTop: spacing.xxl * 2,
+    paddingHorizontal: spacing.md,
   },
-  search: { flex: 1 },
-  sheet: {
-    position: 'absolute',
-    left: layout.sheetInset,
-    right: layout.sheetInset,
-    backgroundColor: colors.white,
-    borderRadius: 28,
-    padding: spacing.lg,
-    gap: spacing.xs,
+  emptyIcon: {
+    width: 84,
+    height: 84,
+    borderRadius: radii.pill,
+    backgroundColor: colors.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: spacing.xs,
   },
-  title: { fontSize: 24, lineHeight: 30, textAlign: 'center' },
-  ideas: { gap: spacing.xs, paddingVertical: spacing.sm },
-  idea: { borderRadius: radii.card, overflow: 'hidden' },
-  ideaImg: { width: 64, height: 64, borderRadius: radii.card },
-  links: { flexDirection: 'row', justifyContent: 'space-around', paddingTop: spacing.sm },
+  emptyButton: { marginTop: spacing.sm },
+  emptyLinks: { flexDirection: 'row', gap: spacing.lg, marginTop: spacing.sm },
   link: { flexDirection: 'row', alignItems: 'center', gap: 6 },
 });
