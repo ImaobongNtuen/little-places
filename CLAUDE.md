@@ -18,14 +18,14 @@ Docked bottom navigation (4, standard — **not floating**): **Home · Explore �
 (labels are for screen readers). No avatar in the top bars. There is no Memories tab: memories live on the Profile.
 Active tab: deep blue (`primaryInk`) icon with a soft fill. Inactive: grey outline icon.
 
-| Screen  | Top                                                                                             |
-| ------- | ----------------------------------------------------------------------------------------------- |
-| Home    | pale-blue wash, "Where to next?" + tagline + bell + avatar, "Tell me the vibe" pill → On a Whim |
-| Explore | title + avatar, search, equal-square 3-across grid (only the **@handle**; multi-photo mark)     |
-| Plan    | full-screen map (see below)                                                                     |
-| Profile | title + **settings** icon; hero (avatar, area, stats, sign-up), then Memories · Saves · Journal |
+| Screen  | Top                                                                                               |
+| ------- | ------------------------------------------------------------------------------------------------- |
+| Home    | pale-blue wash, "Where to next?" + tagline + bell, "Tell me the vibe" pill → On a Whim            |
+| Explore | title, search, 3:4 portrait 3-across grid (only the **@handle**; multi-photo mark)                |
+| Plan    | full-screen map (see below)                                                                       |
+| Profile | title + **settings**; avatar + counts, name, **bio**, area; icon tabs: Memories · Saves · Journal |
 
-Home order: short header (title, bell, avatar) → vibe pill → **this week** (Mon–Sun round dates, today navy,
+Home order: short header (title, tagline, bell) → vibe pill → **this week** (Mon–Sun round dates, today navy,
 gold tick on days you went out) → **Things to do** (a list) → **Curated for you** (a carousel).
 
 **Plan tab = map** (Apple/Google POIs filtered to fun categories — the provider's labels, not our listings), search + one-time locate button, bottom sheet (no chips): idea photos, "Surprise me" → On a Whim, Make a plan, Your plans (`/plans`).
