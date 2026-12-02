@@ -329,9 +329,7 @@ function JournalTab({ cardWidth }: { cardWidth: number }) {
               body={e.body}
               tone={i}
               width={cardWidth}
-              onPress={() =>
-                outing ? router.push(`/memories/${outing.id}`) : router.push('/journal')
-              }
+              onPress={() => router.push(`/journal/${e.id}`)}
             />
           );
         })}

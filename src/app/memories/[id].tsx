@@ -12,6 +12,7 @@ import {
   Sheet,
   AppText,
   Card,
+  Tappable,
   useToast,
 } from '@/components/ui';
 import { Lock, NotebookPen, Trash2 } from '@/components/ui/icons';
@@ -109,12 +110,19 @@ export default function MemoryScreen() {
           </AppText>
         </View>
         {notes.map((e) => (
-          <Card key={e.id} style={styles.note}>
-            <AppText variant="meta" color="textSecondary">
-              {friendlyDateTime(e.createdAt)}
-            </AppText>
-            <AppText>{e.body}</AppText>
-          </Card>
+          <Tappable
+            key={e.id}
+            onPress={() => router.push(`/journal/${e.id}`)}
+            accessibilityRole="link"
+            accessibilityLabel={`Open note: ${e.body.slice(0, 60)}`}
+          >
+            <Card style={styles.note}>
+              <AppText variant="meta" color="textSecondary">
+                {friendlyDateTime(e.createdAt)}
+              </AppText>
+              <AppText numberOfLines={4}>{e.body}</AppText>
+            </Card>
+          </Tappable>
         ))}
         <Button
           label={notes.length ? 'Add another note' : 'Write about this outing'}

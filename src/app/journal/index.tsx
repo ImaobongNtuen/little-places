@@ -12,6 +12,7 @@ import {
   Screen,
   ScreenHeader,
   TextField,
+  Tappable,
   useToast,
 } from '@/components/ui';
 import { Lock } from '@/components/ui/icons';
@@ -102,18 +103,25 @@ export default function JournalScreen() {
           />
         ) : (
           entries.map((e) => (
-            <Card key={e.id} style={styles.entry}>
-              <AppText variant="meta" color="textSecondary">
-                {friendlyDateTime(e.createdAt)}
-              </AppText>
-              <OutingTag memoryId={e.memoryId} />
-              {e.prompt && (
-                <AppText variant="small" color="primaryInk">
-                  {e.prompt}
+            <Tappable
+              key={e.id}
+              onPress={() => router.push(`/journal/${e.id}`)}
+              accessibilityRole="link"
+              accessibilityLabel={`Open note: ${e.body.slice(0, 60)}`}
+            >
+              <Card style={styles.entry}>
+                <AppText variant="meta" color="textSecondary">
+                  {friendlyDateTime(e.createdAt)}
                 </AppText>
-              )}
-              <AppText>{e.body}</AppText>
-            </Card>
+                <OutingTag memoryId={e.memoryId} />
+                {e.prompt && (
+                  <AppText variant="small" color="primaryInk">
+                    {e.prompt}
+                  </AppText>
+                )}
+                <AppText numberOfLines={4}>{e.body}</AppText>
+              </Card>
+            </Tappable>
           ))
         )}
       </View>

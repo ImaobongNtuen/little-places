@@ -18,7 +18,7 @@ import { activities } from '@/data/seed/activities';
 import { collections } from '@/data/seed/home';
 import { ActivityRow } from '@/features/activities/ActivityRow';
 import { useSignUpGate } from '@/features/auth/SignUpGate';
-import { CollectionCard } from '@/features/home/PhotoTiles';
+import { CuratedCard } from '@/features/home/CuratedCard';
 import { AddToListSheet } from '@/features/lists/AddToListSheet';
 import { useLists } from '@/features/lists/ListsContext';
 import { useMyList } from '@/features/my-list/MyListContext';
@@ -35,7 +35,7 @@ export default function HomeScreen() {
   const { lists } = useLists();
   const gate = useSignUpGate();
   const [listFor, setListFor] = useState<string | null>(null);
-  const collectionWidth = Math.min(220, width * 0.56);
+  const collectionWidth = Math.min(272, width * 0.74);
   const listed = (id: string) => isInList(id) || lists.some((l) => l.activityIds.includes(id));
 
   return (
@@ -116,12 +116,16 @@ export default function HomeScreen() {
             horizontal
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={styles.carousel}
+            snapToInterval={collectionWidth + spacing.sm}
+            snapToAlignment="start"
+            decelerationRate="fast"
           >
             {collections.map((c) => (
-              <CollectionCard
+              <CuratedCard
                 key={c.id}
                 collection={c}
                 width={collectionWidth}
+                saved={c.activityIds.filter(listed).length}
                 onPress={() => router.push(`/collections/${c.id}`)}
               />
             ))}
@@ -166,5 +170,5 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   padded: { paddingHorizontal: layout.screenPadding },
   section: { paddingTop: spacing.xl, gap: spacing.xs },
-  carousel: { paddingHorizontal: layout.screenPadding, gap: spacing.sm, paddingBottom: 4 },
+  carousel: { paddingHorizontal: layout.screenPadding, gap: spacing.sm, paddingBottom: 8 },
 });
