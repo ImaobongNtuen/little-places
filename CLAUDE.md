@@ -31,7 +31,7 @@ gold tick on days you went out) → **Things to do** (a list) → **Curated for 
 **Plan tab = map** (Apple/Google POIs filtered to fun categories — the provider's labels, not our listings), search + one-time locate button, bottom sheet (no chips): idea photos, "Surprise me" → On a Whim, Make a plan, Your plans (`/plans`).
 
 Pushed screens: Activity detail, Post detail (photo hero + curved sheet + "Add to my plans"), On a Whim,
-plans/[id] (people, stops), plans/[id]/done (finish), lists/[id], My List, Journal, Settings, Onboarding,
+plans/[id] (people, stops), plans/[id]/done (finish), area (type or locate once), lists/[id], My List, Journal, Settings, Onboarding,
 "See all" lists. `/soon` is a temporary stand-in for screens not built yet.
 
 **Until Supabase (M4):** data lives on the device via `usePersistentState` (`src/lib/storage.ts`) in
@@ -155,7 +155,7 @@ except blocked users. `journal_entries` are owner-only, always.
    **"Idea"**. Never pretend they come from real users.
 3. **Memories and lists are private by default.** Sharing is a per-memory switch that can be undone; un-sharing
    removes the memory from Explore. **The journal is never public.**
-4. **Location is optional and never continuous.** Manual area selection always works.
+4. **Location is optional and never continuous.** Any area or city can be typed (works worldwide); "Use my location" reads it once. Change it any time at `/area` (Profile, Settings).
 5. **Report and block** ship with the first social release. **Users can delete their account and all their data**
    (rows + storage).
 6. **RLS on every table.** Never put the service-role key in the app.

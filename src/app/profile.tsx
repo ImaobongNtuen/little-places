@@ -23,6 +23,7 @@ import {
   ChevronRight,
   CircleCheck,
   ListPlus,
+  MapPin,
   NotebookPen,
   Settings,
   type LucideIcon,
@@ -84,9 +85,23 @@ export default function ProfileScreen() {
         <Avatar size={76} />
         <View style={styles.flex}>
           <AppText style={styles.name}>Guest</AppText>
-          <AppText color="textSecondary">
-            {prefs.area ? `Usually around ${prefs.area}` : 'Browsing as a guest'}
-          </AppText>
+          <Tappable
+            onPress={() => router.push('/area')}
+            accessibilityRole="link"
+            accessibilityLabel={prefs.area ? `Around ${prefs.area}. Change area` : 'Set your area'}
+            hitSlop={8}
+            style={styles.area}
+          >
+            <MapPin size={14} color={colors.textSecondary} strokeWidth={layout.iconStroke} />
+            <AppText color="textSecondary" numberOfLines={1} style={styles.areaText}>
+              {prefs.area ?? 'Set your area'}
+            </AppText>
+            {prefs.area && (
+              <AppText variant="link" color="primaryInk">
+                Change
+              </AppText>
+            )}
+          </Tappable>
           <Tappable
             onPress={() => router.push({ pathname: '/soon', params: { title: 'Sign up' } })}
             accessibilityRole="link"
@@ -279,6 +294,8 @@ const styles = StyleSheet.create({
   who: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   name: { fontFamily: fonts.display.bold, fontSize: 24, lineHeight: 29, color: colors.text },
   flex: { flex: 1 },
+  area: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  areaText: { flexShrink: 1 },
   section: { gap: spacing.sm },
   sectionHead: { flexDirection: 'row', alignItems: 'center' },
   bleed: { marginHorizontal: -layout.screenPadding },

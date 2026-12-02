@@ -2,16 +2,26 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 
 import { usePersistentState } from '@/lib/storage';
 
+export type Coords = { latitude: number; longitude: number };
+
 export type Prefs = {
   onboarded: boolean;
   interests: string[];
-  /** Manually chosen area. Location is optional and never tracked. */
+  /** Any area or city, typed or found once from location. Optional; never tracked. */
   area: string | null;
+  /** Rough centre of that area, to open the map there (missing on older saves). */
+  areaCoords?: Coords | null;
   /** Off by default. */
   notifications: boolean;
 };
 
-const DEFAULT_PREFS: Prefs = { onboarded: false, interests: [], area: null, notifications: false };
+const DEFAULT_PREFS: Prefs = {
+  onboarded: false,
+  interests: [],
+  area: null,
+  areaCoords: null,
+  notifications: false,
+};
 
 type PrefsState = {
   prefs: Prefs;
@@ -34,19 +44,6 @@ export const INTERESTS = [
   'Quiet time alone',
   'Games & friends',
   'Doing good',
-];
-
-export const AREAS = [
-  'Yaba',
-  'Surulere',
-  'Ikeja',
-  'Victoria Island',
-  'Lekki',
-  'Ikoyi',
-  'Ajah',
-  'Gbagada',
-  'Maryland',
-  'Festac',
 ];
 
 export function PrefsProvider({ children }: { children: ReactNode }) {

@@ -1,32 +1,41 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, Card, Tappable } from '@/components/ui';
+import { AppText, Button, Tappable } from '@/components/ui';
+import { AreaPicker } from '@/features/onboarding/AreaPicker';
 import { OnboardingChrome } from '@/features/onboarding/OnboardingChrome';
-import { AREAS, usePrefs } from '@/features/onboarding/PrefsContext';
-import { colors, radii, spacing } from '@/theme';
+import { usePrefs } from '@/features/onboarding/PrefsContext';
+import { resolvePlace, type Place } from '@/features/onboarding/place';
 
-/** Optional, manual area choice. No GPS, no tracking. */
+/** Optional: type an area/city or use location once. No tracking. */
 export default function AreaScreen() {
   const { prefs, updatePrefs } = usePrefs();
-  const [area, setArea] = useState<string | null>(prefs.area);
+  const [text, setText] = useState(prefs.area ?? '');
+  const [located, setLocated] = useState<Place | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const finish = (chosen: string | null) => {
-    updatePrefs({ area: chosen, onboarded: true });
+  const finish = async (skip: boolean) => {
+    setSaving(true);
+    const place = skip ? null : await resolvePlace(text, located);
+    updatePrefs({ area: place?.area ?? null, areaCoords: place?.coords ?? null, onboarded: true });
     router.replace('/');
   };
 
   return (
     <OnboardingChrome
       step={2}
-      title="Where do you usually hang out?"
-      body="Optional. It helps us show things nearby. We never track your location."
+      title="Where are you?"
+      body="Optional. It helps us show things nearby, wherever you are."
       footer={
         <>
-          <Button label="Start exploring" fullWidth onPress={() => finish(area)} />
+          <Button
+            label={saving ? 'One sec…' : 'Start exploring'}
+            fullWidth
+            disabled={saving}
+            onPress={() => finish(false)}
+          />
           <Tappable
-            onPress={() => finish(null)}
+            onPress={() => finish(true)}
             accessibilityLabel="Skip and browse as a guest"
             hitSlop={10}
           >
@@ -37,46 +46,7 @@ export default function AreaScreen() {
         </>
       }
     >
-      <Card padded={false}>
-        {AREAS.map((a, i) => {
-          const active = a === area;
-          return (
-            <Tappable
-              key={a}
-              onPress={() => setArea(active ? null : a)}
-              accessibilityRole="radio"
-              accessibilityState={{ checked: active }}
-              accessibilityLabel={a}
-              style={[styles.row, i > 0 && styles.divider, active && styles.rowActive]}
-            >
-              <AppText variant={active ? 'cardTitle' : 'body'} color={active ? 'deep' : 'text'}>
-                {a}
-              </AppText>
-              <View style={[styles.radio, active && styles.radioOn]} />
-            </Tappable>
-          );
-        })}
-      </Card>
+      <AreaPicker text={text} onChangeText={setText} onLocated={setLocated} />
     </OnboardingChrome>
   );
 }
-
-const styles = StyleSheet.create({
-  row: {
-    minHeight: 50,
-    paddingHorizontal: spacing.md,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  divider: { borderTopWidth: 1, borderTopColor: colors.border },
-  rowActive: { backgroundColor: colors.surface },
-  radio: {
-    width: 22,
-    height: 22,
-    borderRadius: radii.pill,
-    borderWidth: 1.5,
-    borderColor: colors.borderInput,
-  },
-  radioOn: { borderWidth: 7, borderColor: colors.primaryInk },
-});

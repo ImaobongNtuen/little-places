@@ -1,7 +1,12 @@
 import type { Region } from 'react-native-maps';
 
-/** Rough neighbourhood centres (not venues) used to frame the map when an area is chosen. */
-const AREA_CENTERS: Record<string, { latitude: number; longitude: number }> = {
+import type { Prefs } from '@/features/onboarding/PrefsContext';
+
+/**
+ * Neighbourhood centres (not venues) for areas picked from the old Lagos-only list, so those
+ * saves still frame the map. New saves carry their own coordinates.
+ */
+const LEGACY_CENTERS: Record<string, { latitude: number; longitude: number }> = {
   Yaba: { latitude: 6.5095, longitude: 3.3711 },
   Surulere: { latitude: 6.5, longitude: 3.35 },
   Ikeja: { latitude: 6.6018, longitude: 3.3515 },
@@ -14,10 +19,11 @@ const AREA_CENTERS: Record<string, { latitude: number; longitude: number }> = {
   Festac: { latitude: 6.4667, longitude: 3.2833 },
 };
 
-const LAGOS = { latitude: 6.5244, longitude: 3.3792 };
+/** Where the map opens with no area at all: the launch city, zoomed out. */
+const DEFAULT_CENTRE = { latitude: 6.5244, longitude: 3.3792 };
 
-export function regionForArea(area: string | null): Region {
-  const centre = (area && AREA_CENTERS[area]) || LAGOS;
-  const zoom = area ? 0.035 : 0.12;
-  return { ...centre, latitudeDelta: zoom, longitudeDelta: zoom };
+export function regionForArea({ area, areaCoords }: Pick<Prefs, 'area' | 'areaCoords'>): Region {
+  const centre = areaCoords ?? (area ? LEGACY_CENTERS[area] : undefined);
+  if (!centre) return { ...DEFAULT_CENTRE, latitudeDelta: 0.12, longitudeDelta: 0.12 };
+  return { ...centre, latitudeDelta: 0.04, longitudeDelta: 0.04 };
 }

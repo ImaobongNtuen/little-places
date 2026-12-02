@@ -65,7 +65,7 @@ export default function PlanMapScreen() {
   const [locating, setLocating] = useState(false);
   const [showMe, setShowMe] = useState(false);
 
-  const initialRegion = useMemo(() => regionForArea(prefs.area), [prefs.area]);
+  const initialRegion = useMemo(() => regionForArea(prefs), [prefs]);
   const ideas = useMemo(
     () => activities.filter((a) => a.status === 'published' && a.setting !== 'indoor').slice(0, 6),
     [],
@@ -78,7 +78,7 @@ export default function PlanMapScreen() {
     try {
       const { granted } = await Location.requestForegroundPermissionsAsync();
       if (!granted) {
-        toast('No problem — pick your area in Settings instead');
+        toast('No problem — type your area in Settings instead');
         return;
       }
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });

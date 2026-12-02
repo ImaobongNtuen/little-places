@@ -7,20 +7,20 @@ import {
   BackButton,
   Button,
   Card,
-  Chip,
   Screen,
   ScreenHeader,
   Sheet,
   SwitchRow,
+  Tappable,
   useToast,
 } from '@/components/ui';
-import { Lock, Trash2 } from '@/components/ui/icons';
+import { Lock, MapPin, Trash2 } from '@/components/ui/icons';
 import { useThingsDone } from '@/features/done/ThingsDoneContext';
 import { useJournal } from '@/features/journal/JournalContext';
 import { useLists } from '@/features/lists/ListsContext';
 import { useMemories } from '@/features/memories/MemoriesContext';
 import { useMyList } from '@/features/my-list/MyListContext';
-import { AREAS, usePrefs } from '@/features/onboarding/PrefsContext';
+import { usePrefs } from '@/features/onboarding/PrefsContext';
 import { usePlans } from '@/features/plan/PlansContext';
 import { clearAllLocalData } from '@/lib/storage';
 import { deleteAccountOnServer } from '@/lib/supabase';
@@ -64,18 +64,23 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <AppText variant="section">Your area</AppText>
         <AppText variant="small" color="textSecondary">
-          Optional. Used for “Nearby”. We never track your location.
+          Optional. Type any area or city, or use your location once. We never track you.
         </AppText>
-        <View style={styles.chips}>
-          {AREAS.map((a) => (
-            <Chip
-              key={a}
-              label={a}
-              selected={prefs.area === a}
-              onPress={() => updatePrefs({ area: prefs.area === a ? null : a })}
-            />
-          ))}
-        </View>
+        <Card padded={false}>
+          <Tappable
+            onPress={() => router.push('/area')}
+            accessibilityLabel={prefs.area ? `Your area: ${prefs.area}. Change` : 'Set your area'}
+            style={styles.areaRow}
+          >
+            <MapPin size={20} color={colors.primaryInk} strokeWidth={layout.iconStroke} />
+            <AppText variant="bodyStrong" style={styles.flex} numberOfLines={1}>
+              {prefs.area ?? 'Not set'}
+            </AppText>
+            <AppText variant="link" color="primaryInk">
+              {prefs.area ? 'Change' : 'Set'}
+            </AppText>
+          </Tappable>
+        </Card>
       </View>
 
       <Card>
@@ -139,7 +144,14 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   section: { gap: spacing.xs },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs, paddingTop: spacing.xs },
+  areaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    minHeight: 52,
+    paddingHorizontal: spacing.md,
+  },
+  flex: { flex: 1 },
   privacy: { gap: 6 },
   privacyHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
 });
