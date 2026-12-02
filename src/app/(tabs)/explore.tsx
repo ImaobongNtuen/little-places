@@ -14,17 +14,21 @@ import {
   Sparkle,
   Tappable,
 } from '@/components/ui';
+import { Copy } from '@/components/ui/icons';
 import { buildFeed, type FeedPost } from '@/features/explore/feed';
 import { useMemories } from '@/features/memories/MemoriesContext';
-import { colors, layout, radii } from '@/theme';
+import { colors, layout } from '@/theme';
 
-const GAP = 3;
+const GAP = 2;
 
-/** Instagram-Explore-style grid. Tiles carry only the @handle; ideas get a small sparkle mark. */
+/**
+ * Instagram-Explore-style grid: equal squares, three across, edge to edge. Tiles carry only the
+ * @handle; posts with more than one photo get a stacked-squares mark, ideas a small sparkle.
+ */
 export default function ExploreScreen() {
   const { memories } = useMemories();
   const { width } = useWindowDimensions();
-  const cell = (width - layout.screenPadding * 2 - GAP * 2) / 3;
+  const cell = (width - GAP * 2) / 3;
   const feed = useMemo(() => buildFeed(memories), [memories]);
 
   return (
@@ -33,58 +37,24 @@ export default function ExploreScreen() {
       {feed.length === 0 ? (
         <EmptyState title="Nothing here yet" body="Be the first to share a little adventure." />
       ) : (
-        <Grid posts={feed} cell={cell} />
+        <View style={styles.grid}>
+          {feed.map((p) => (
+            <Tile key={p.id} post={p} size={cell} />
+          ))}
+        </View>
       )}
     </Screen>
   );
 }
 
-/** Rows of three, with a tall 2×2 feature tile every few rows (alternating sides). */
-function Grid({ posts, cell }: { posts: FeedPost[]; cell: number }) {
-  const blocks: FeedPost[][] = [];
-  for (let i = 0; i < posts.length; i += 3) blocks.push(posts.slice(i, i + 3));
-  const big = cell * 2 + GAP;
-
-  return (
-    <View style={styles.grid}>
-      {blocks.map((block, b) => {
-        const feature = b % 3 === 0 && block.length === 3;
-        if (!feature) {
-          return (
-            <View key={b} style={styles.row}>
-              {block.map((p) => (
-                <Tile key={p.id} post={p} w={cell} h={cell * 1.25} />
-              ))}
-            </View>
-          );
-        }
-        const [a, x, y] = block as [FeedPost, FeedPost, FeedPost];
-        const left = b % 2 === 0;
-        const bigTile = <Tile post={a} w={big} h={cell * 2.5 + GAP} />;
-        const column = (
-          <View style={styles.col}>
-            <Tile post={x} w={cell} h={cell * 1.25} />
-            <Tile post={y} w={cell} h={cell * 1.25} />
-          </View>
-        );
-        return (
-          <View key={b} style={styles.row}>
-            {left ? bigTile : column}
-            {left ? column : bigTile}
-          </View>
-        );
-      })}
-    </View>
-  );
-}
-
-function Tile({ post, w, h }: { post: FeedPost; w: number; h: number }) {
+function Tile({ post, size }: { post: FeedPost; size: number }) {
   const idea = post.kind === 'idea';
+  const multiple = post.images.length > 1;
   return (
     <Tappable
       onPress={() => router.push(`/post/${post.id}`)}
-      accessibilityLabel={`${post.label}, by @${post.handle}${idea ? ', an idea from Little Places' : ''}`}
-      style={[styles.tile, { width: w, height: h }]}
+      accessibilityLabel={`${post.label}, by @${post.handle}${multiple ? `, ${post.images.length} photos` : ''}${idea ? ', an idea from Little Places' : ''}`}
+      style={[styles.tile, { width: size, height: size }]}
     >
       {post.image ? (
         <Image
@@ -94,6 +64,11 @@ function Tile({ post, w, h }: { post: FeedPost; w: number; h: number }) {
           transition={150}
         />
       ) : null}
+      {multiple && (
+        <View style={styles.multi}>
+          <Copy size={18} color={colors.white} strokeWidth={2.2} />
+        </View>
+      )}
       <LinearGradient colors={['rgba(13,22,36,0)', 'rgba(13,22,36,0.55)']} style={styles.fade} />
       <View style={styles.handle}>
         <AppText variant="label" color="white" numberOfLines={1} style={styles.handleText}>
@@ -106,10 +81,15 @@ function Tile({ post, w, h }: { post: FeedPost; w: number; h: number }) {
 }
 
 const styles = StyleSheet.create({
-  grid: { gap: GAP, marginHorizontal: 0 },
-  row: { flexDirection: 'row', gap: GAP },
-  col: { gap: GAP },
-  tile: { borderRadius: radii.sm, overflow: 'hidden', backgroundColor: colors.surface },
+  // Bleed past the screen padding so the grid runs edge to edge.
+  grid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: GAP,
+    marginHorizontal: -layout.screenPadding,
+  },
+  tile: { overflow: 'hidden', backgroundColor: colors.surface },
+  multi: { position: 'absolute', top: 8, right: 8 },
   fade: { position: 'absolute', left: 0, right: 0, bottom: 0, height: '40%' },
   handle: {
     position: 'absolute',

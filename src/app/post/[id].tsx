@@ -139,10 +139,12 @@ export default function PostScreen() {
             </View>
           )}
 
-          <View style={styles.where}>
-            <MapPin size={16} color={colors.textSecondary} strokeWidth={1.8} />
-            <AppText color="textSecondary">{prefs.area ?? 'Lagos'}</AppText>
-          </View>
+          {prefs.area && (
+            <View style={styles.where}>
+              <MapPin size={16} color={colors.textSecondary} strokeWidth={1.8} />
+              <AppText color="textSecondary">{prefs.area}</AppText>
+            </View>
+          )}
 
           <AppText style={styles.title}>{post.label}</AppText>
 

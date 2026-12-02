@@ -51,14 +51,7 @@ export function OutingsCalendar() {
               >
                 {DAY[i]}
               </AppText>
-              <View
-                style={[
-                  styles.circle,
-                  isToday && styles.today,
-                  went && styles.went,
-                  went && isToday && styles.wentToday,
-                ]}
-              >
+              <View style={[styles.circle, isToday && styles.today, went && styles.went]}>
                 {went ? (
                   <Check size={18} color={colors.white} strokeWidth={3} />
                 ) : (
@@ -71,9 +64,6 @@ export function OutingsCalendar() {
           );
         })}
       </View>
-      <AppText variant="small" color="textSecondary" align="center">
-        {outingsHeadline(stats.week, 'week')}
-      </AppText>
     </View>
   );
 }
@@ -82,7 +72,6 @@ const SIZE = 40;
 
 const styles = StyleSheet.create({
   wrap: {
-    gap: spacing.sm,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.xs,
     borderRadius: radii.xl,
@@ -100,5 +89,4 @@ const styles = StyleSheet.create({
   },
   today: { backgroundColor: colors.primary },
   went: { backgroundColor: colors.sparkleGold },
-  wentToday: { borderWidth: 2.5, borderColor: colors.primary },
 });

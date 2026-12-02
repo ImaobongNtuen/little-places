@@ -2,7 +2,7 @@
 
 > "A little more life, outside the usual."
 
-A mobile app that helps people in **Lagos** find fun, achievable things to do, save them, plan small
+A mobile app (not tied to one city; started in Lagos) that helps people find fun, achievable things to do, save them, plan small
 outings, and keep (and optionally share) memories. Completed memories can be shared to a public,
 Instagram-Explore-style feed. That's opt-in, per memory.
 
@@ -18,12 +18,12 @@ Docked bottom navigation (4, standard — **not floating**): **Home · Explore �
 pushed screen, opened from the avatar (top right).
 Active tab: navy icon (soft fill) + bold navy label. Inactive: grey outline icon + label.
 
-| Screen   | Top                                                                                      |
-| -------- | ---------------------------------------------------------------------------------------- |
-| Home     | pale-blue wash, "<Area>? Say less." + bell + avatar, "Tell me the vibe" pill → On a Whim |
-| Explore  | title + avatar, search, Instagram-style grid (tiles show **only the @handle**)           |
-| Plan     | full-screen map (see below)                                                              |
-| Memories | title + **notes** (Journal) and **search** icons                                         |
+| Screen   | Top                                                                                             |
+| -------- | ----------------------------------------------------------------------------------------------- |
+| Home     | pale-blue wash, "Where to next?" + tagline + bell + avatar, "Tell me the vibe" pill → On a Whim |
+| Explore  | title + avatar, search, equal-square 3-across grid (only the **@handle**; multi-photo mark)     |
+| Plan     | full-screen map (see below)                                                                     |
+| Memories | title + **notes** (Journal) and **search** icons                                                |
 
 Home order: short header (title, bell, avatar) → vibe pill → **this week** (Mon–Sun round dates, today navy,
 gold tick on days you went out) → **Things to do** (a list) → **Curated for you** (a carousel).

@@ -17,6 +17,7 @@ export { default as ChevronLeft } from 'lucide-react-native/icons/chevron-left';
 export { default as ChevronRight } from 'lucide-react-native/icons/chevron-right';
 export { default as CircleCheck } from 'lucide-react-native/icons/circle-check';
 export { default as Clock } from 'lucide-react-native/icons/clock';
+export { default as Copy } from 'lucide-react-native/icons/copy';
 export { default as Compass } from 'lucide-react-native/icons/compass';
 export { default as Dice5 } from 'lucide-react-native/icons/dice-5';
 export { default as Ellipsis } from 'lucide-react-native/icons/ellipsis';

@@ -23,7 +23,6 @@ import { CollectionCard } from '@/features/home/PhotoTiles';
 import { AddToListSheet } from '@/features/lists/AddToListSheet';
 import { useLists } from '@/features/lists/ListsContext';
 import { useMyList } from '@/features/my-list/MyListContext';
-import { usePrefs } from '@/features/onboarding/PrefsContext';
 import { OutingsCalendar } from '@/features/outings/OutingsCalendar';
 import { colors, fonts, layout, radii, shadows, spacing } from '@/theme';
 
@@ -33,7 +32,6 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const bottom = useTabBarClearance();
   const { width } = useWindowDimensions();
-  const { prefs } = usePrefs();
   const { isInList } = useMyList();
   const { lists } = useLists();
   const gate = useSignUpGate();
@@ -52,9 +50,14 @@ export default function HomeScreen() {
           style={[styles.top, { paddingTop: insets.top + spacing.xs }]}
         >
           <View style={styles.header}>
-            <AppText style={styles.hello} accessibilityRole="header" numberOfLines={1}>
-              {prefs.area ? `${prefs.area}? Say less.` : 'Lagos? Say less.'}
-            </AppText>
+            <View style={styles.flex}>
+              <AppText style={styles.hello} accessibilityRole="header" numberOfLines={1}>
+                Where to next?
+              </AppText>
+              <AppText color="textSecondary" numberOfLines={1}>
+                A little more life, outside the usual.
+              </AppText>
+            </View>
             <BellButton />
             <ProfileButton />
           </View>
@@ -138,7 +141,6 @@ const styles = StyleSheet.create({
   top: { paddingHorizontal: layout.screenPadding, paddingBottom: spacing.md, gap: spacing.md },
   header: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   hello: {
-    flex: 1,
     fontFamily: fonts.display.bold,
     fontSize: 24,
     lineHeight: 30,

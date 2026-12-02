@@ -27,7 +27,7 @@ export default function WelcomeScreen() {
           A little more life, outside the usual.
         </AppText>
         <AppText color="textSecondary" style={styles.body}>
-          Find small, doable things to do around Lagos, plan them, and keep the memories.
+          Find small, doable things to do near you, plan them, and keep the memories.
         </AppText>
       </View>
 
